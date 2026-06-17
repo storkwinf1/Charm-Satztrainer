@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Charm-Satztrainer</title>
+ 
+
+
+ <style>
+    :root{
+      --bg:#0b0c10; --card:#12141b; --muted:#9aa3b2; --text:#e8ecf4;
+      --border:#232738; --ok:#34d399;
+    }
+    @media (prefers-color-scheme: light){
+      :root{ --bg:#f6f7fb; --card:#ffffff; --text:#0f172a; --muted:#5b6475; --border:#e5e7eb; }
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font: 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.18), transparent 60%),
+                  radial-gradient(1000px 500px at 90% 0%, rgba(167,139,250,.16), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:18px;}
+    header{display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .brand{display:flex; gap:12px; align-items:center;}
+    .logo{
+      width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,rgba(125,211,252,.35),rgba(167,139,250,.25));
+      border:1px solid var(--border); display:grid; place-items:center; font-weight:700;
+    }
+    h1{margin:0; font-size:22px}
+    .sub{color:var(--muted); font-size:13px; margin-top:2px}
+    .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    input[type="search"]{
+      width:min(360px, 90vw); padding:10px 12px; border-radius:14px;
+      border:1px solid var(--border); background:rgba(255,255,255,.04); color:var(--text);
+      outline:none;
+    }
+    button{
+      padding:10px 12px; border-radius:14px; border:1px solid var(--border);
+      background:rgba(255,255,255,.04); color:var(--text); cursor:pointer;
+    }
+    button:hover{border-color:rgba(125,211,252,.45)}
+    .grid{display:grid; gap:12px; grid-template-columns:repeat(4,1fr); margin-top:14px;}
+    @media (max-width: 900px){ .grid{grid-template-columns:repeat(2,1fr);} }
+    @media (max-width: 520px){ .grid{grid-template-columns:1fr;} }
+    .stat{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:12px; }
+    .stat .k{font-size:12px; color:var(--muted)}
+    .stat .v{font-size:22px; font-weight:700; margin-top:2px}
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:22px; padding:14px; margin-top:14px; }
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+    .tab{
+      padding:9px 12px; border-radius:999px; border:1px solid var(--border);
+      background:rgba(255,255,255,.03); color:var(--text); cursor:pointer; font-size:13px;
+    }
+    .tab.active{border-color:rgba(125,211,252,.55); box-shadow:0 0 0 3px rgba(125,211,252,.12) inset;}
+    .row{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    .badge{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:5px 10px; border-radius:999px; border:1px solid var(--border);
+      color:var(--muted); font-size:12px;
+    }
+    .practiceText{font-size:18px; font-weight:650; margin:10px 0 6px; line-height:1.4}
+    .hint{color:var(--muted); font-size:12px}
+    .box{
+      margin-top:10px; border:1px solid var(--border); border-radius:18px;
+      background:rgba(255,255,255,.02); padding:10px 12px;
+    }
+    .boxLabel{font-size:12px; color:var(--muted); margin-bottom:6px}
+    .boxText{font-size:14px; line-height:1.4}
+    .actions{display:flex; gap:8px; flex-wrap:wrap;}
+    .primary{border-color:rgba(125,211,252,.55)}
+    .favOn{background:linear-gradient(135deg,rgba(125,211,252,.18),rgba(167,139,250,.14))}
+    .ok{border-color:rgba(52,211,153,.5)}
+    .list{display:grid; gap:10px; margin-top:12px;}
+    .item{ background:rgba(255,255,255,.02); border:1px solid var(--border); border-radius:18px; padding:12px; }
+    .itemTop{display:flex; justify-content:space-between; gap:10px;}
+    .itemText{font-size:15px; font-weight:600; line-height:1.45}
+    .itemMeta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; color:var(--muted); font-size:12px;}
+    .miniBtn{padding:7px 10px; border-radius:12px; font-size:12px;}
+    .tog{display:flex; gap:8px; align-items:center;}
+    .muted{color:var(--muted)}
+    .footer{margin:18px 0 8px; font-size:12px; color:var(--muted); display:grid; gap:6px;}
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      background:var(--card); border:1px solid var(--border);
+      padding:10px 12px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.25);
+      display:none;
+    }
+    .toast.show{display:block;}
+    details{
+      border:1px solid var(--border);
+      border-radius:18px;
+      background:rgba(255,255,255,.02);
+      padding:10px 12px;
+      margin-top:10px;
+    }
+    summary{cursor:pointer; font-weight:650;}
+    code{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+
+/* Chronologie-Button (rechts unten) */
+#chronoBtn{
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9999;
+}
+/* Chronologie-Overlay/Popup */
+#chronoOverlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 16px;
+}
+#chronoModal{
+  width: min(720px, 100%);
+  max-height: 85vh;
+  overflow: auto;
+}
+
+
+  </style>
+
+
+
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">✨</div>
+        <div>
+          <h1>Charm-Satztrainer</h1>
+          <div class="sub">Rubriken · Sätze · Beispiele + Szenarien · Favoriten · „Heute geübt“ · Copy-Paste</div>
+        </div>
+      </div>
+      <div class="controls">
+        <input id="q" type="search" placeholder="Satz suchen… (z.B. „einordnen“)" />
+        <button id="randBtn">🎲 Zufallssatz</button>
+        <button id="resetViewBtn">↺ Reset Ansicht</button>
+      </div>
+    </header>
+
+    <div class="grid" id="stats"></div>
+
+    <div class="card" id="practiceCard">
+      <div class="row">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="badge" id="practiceRubric">Rubrik</span>
+          <span class="badge" id="practiceFav">★ Favorit: –</span>
+          <span class="badge" id="practiceDone">Status: neu</span>
+        </div>
+
+        <div class="row" style="gap:12px">
+          <label class="tog muted">
+            <input id="hideDone" type="checkbox" />
+            Geübte ausblenden
+          </label>
+          <button class="miniBtn" id="resetDoneBtn">🗑 Fortschritt</button>
+          <button class="miniBtn" id="resetFavBtn">🗑 Favoriten</button>
+        </div>
+      </div>
+
+      <div class="practiceText" id="practiceText">—</div>
+      <div class="hint">Tipp: 1× laut, 1× in eigenen Worten, 1× im echten Leben.</div>
+
+      <div class="actions" style="margin-top:12px">
+        <button id="favBtn" class="primary">★ Favorit</button>
+        <button id="copyBtn">📋 Satz</button>
+        <button id="doneBtn" class="ok">✅ Heute geübt</button>
+        <button id="copyExampleBtn">📋 Beispiel</button>
+        <button id="copyScenarioBtn">📋 Szenario</button>
+      </div>
+
+      <div class="box" id="practiceExampleBox" style="display:none">
+        <div class="boxLabel">Beispiel</div>
+        <div class="boxText" id="practiceExample">—</div>
+      </div>
+
+      <div class="box" id="practiceScenarioBox" style="display:none">
+        <div class="boxLabel">Szenario (wann passt das?)</div>
+        <div class="boxText" id="practiceScenario">—</div>
+      </div>
+
+      <details>
+        <summary>💡 Mini-Regel für „Tiefe“ (optional)</summary>
+        <div class="muted" style="margin-top:8px">
+          Tiefe ist nicht „viel Text“ – sondern <strong>wenig Druck</strong> + <strong>viel Präsenz</strong>.
+        </div>
+      </details>
+    </div>
+
+
+
+
+
+
+
+<button id="wfBtn" class="miniBtn" style="margin-top:10px;">📚 Wortfamilien & Beispiele</button>
+<div id="wfBox" class="card" style="display:none; margin-top:12px;">
+  <div class="row">
+    <span class="badge">📚 Wortfamilien (1–6)</span>
+    <div class="actions">
+      <button id="wfCopy" class="miniBtn">📋 Kopieren</button>
+      <button id="wfClose" class="miniBtn">✖</button>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:8px;">
+    Merksatz: <b>Einordnen → Öffnen → Verbinden → Verlangsamen → Klären → Abschließen</b>
+  </div>
+  <div id="wfText" class="muted" style="margin-top:10px; line-height:1.5; white-space:pre-wrap;"></div>
+</div>
+
+
+
+
+
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="card">
+      <div class="row">
+        <div class="muted" id="infoLine">—</div>
+        <button id="shuffleBtn">🔀 Liste mischen</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="footer">
+      <div><strong style="color:var(--text)">Pro-Tipp:</strong> Nimm 5 Favoriten und nutze sie 14 Tage. Danach klingst du nicht wie gelernt, sondern wie du – nur klarer.</div>
+      <div><strong style="color:var(--text)">Datenschutz:</strong> Favoriten & „geübt“ werden nur lokal im Browser gespeichert (<code>localStorage</code>).</div>
+      <div>  (c) Winni Stork (01/2026), D-35287 Amöneburg.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Kopiert!</div>
+
+<script>
+/** ---------------- Data (je Satz: t=Text, e=Beispiel, s=Szenario) ---------------- */
+const RUBRICS = {
+  alle: { label: "Alle" },
+
+  /* ✅ Diese 5 sind bereits 30: alltag/konflikt/fuehrung/privat/anmachen */
+  alltag: { label: "Alltag", items: [
+    { t:"Lass uns das kurz einordnen.", e:"„Bevor wir losrennen: Lass uns das kurz einordnen – was ist wirklich das Ziel?“", s:"Es wird sofort in Lösungen gesprungen, aber Ziel/Problem ist noch unscharf." },
+    { t:"So, wie es gerade steht, fühlt sich das noch nicht rund an.", e:"„Die Idee ist gut, aber so wie es steht, fühlt es sich noch nicht rund an.“", s:"Du merkst Reibung/Unstimmigkeit, willst das ansprechen ohne hart zu kritisieren." },
+    { t:"Ich nehme den Punkt mit.", e:"„Guter Hinweis – ich nehme den Punkt mit und komme nachher darauf zurück.“", s:"Jemand bringt etwas Wichtiges, du willst es würdigen ohne die Runde zu sprengen." },
+    { t:"Da steckt mehr dahinter, als man auf den ersten Blick sieht.", e:"„Auf den ersten Blick simpel – aber da steckt mehr dahinter.“", s:"Ein Thema wirkt banal, hat aber Konsequenzen." },
+    { t:"Unter dem Strich ist das der Kern.", e:"„Wir können viel diskutieren – unter dem Strich ist das der Kern: Termin und Qualität.“", s:"Viele Nebenthemen; du bringst zurück zum Wesentlichen." },
+    { t:"Ich sehe, wo du herkommst.", e:"„Ich sehe, wo du herkommst – aus deiner Sicht macht das Sinn.“", s:"Verständnis zeigen, ohne automatisch zuzustimmen." },
+    { t:"Das hat auf jeden Fall Substanz.", e:"„Das ist nicht nur Bauchgefühl – das hat Substanz.“", s:"Du bestätigst Qualität und stärkst Motivation." },
+    { t:"Da lohnt sich ein zweiter Blick.", e:"„Bevor wir entscheiden: Da lohnt sich ein zweiter Blick auf die Zahlen.“", s:"Du spürst ein Risiko/Fehler, willst aber nicht alarmistisch wirken." },
+    { t:"Das ist nachvollziehbar.", e:"„Okay, das ist nachvollziehbar – ich verstehe die Logik dahinter.“", s:"Du signalisierst Verständnis, auch wenn du später einen Gegenvorschlag machst." },
+    { t:"Lass uns das mit Augenmaß betrachten.", e:"„Lass uns das mit Augenmaß betrachten – nicht größer machen als es ist.“", s:"Emotionen kochen hoch, du willst beruhigen." },
+    { t:"Ich würde das gern kurz klarziehen.", e:"„Bevor Missverständnisse entstehen: Ich würde das gern kurz klarziehen.“", s:"Es gibt Halbsätze/Interpretationen – du setzt einen sauberen Anker." },
+    { t:"Für mich ist der nächste sinnvolle Schritt …", e:"„Für mich ist der nächste Schritt: erst Daten, dann Entscheidung.“", s:"Alle reden, keiner führt; du bietest ruhige Richtung an." },
+    { t:"Ich bin da grundsätzlich offen.", e:"„Ich bin da grundsätzlich offen – lass uns schauen, was praktikabel ist.“", s:"Du willst offen wirken, aber realistisch bleiben." },
+    { t:"Gib mir kurz den Kontext, dann bin ich drin.", e:"„Gib mir kurz den Kontext, dann bin ich sofort drin.“", s:"Du wirst reingeworfen – du verlangst Infos, ohne genervt zu klingen." },
+    { t:"Ich würde da gern sauber trennen: Idee und Umsetzung.", e:"„Die Idee ist gut – Umsetzung ist ein eigenes Thema. Lass uns trennen.“", s:"Gute Vision, aber Umsetzung kritisch; du verhinderst Vermischung." },
+    { t:"Das klingt vernünftig.", e:"„Ja, das klingt vernünftig – so können wir’s machen.“", s:"Du gibst Zustimmung – kurz, klar, wertschätzend." },
+    { t:"Ich will’s nicht zerreden – nur stimmig machen.", e:"„Ich will’s nicht zerreden – ich will’s stimmig machen.“", s:"Du stellst Fragen, willst aber nicht als „Problemfinder“ wirken." },
+    { t:"Da bin ich bei dir – mit einer kleinen Nuance.", e:"„Da bin ich bei dir – mit einer Nuance beim Timing.“", s:"Grundsätzlich Zustimmung, aber ein Detail muss korrigiert werden." },
+    { t:"Lass uns kurz Prioritäten sortieren.", e:"„Wenn alles wichtig ist: Lass uns Prioritäten sortieren.“", s:"Zu viele To-dos/Chaos – du schaffst Ordnung ohne Vorwurf." },
+    { t:"Ich melde mich, sobald ich es sauber geprüft habe.", e:"„Ich melde mich, sobald ich es sauber geprüft habe – dann ist es belastbar.“", s:"Du willst Verbindlichkeit geben, aber keine Schnellschüsse." },
+    { t:"Ich würde das gern einmal kurz sauber abstecken.", e:"„Was gehört rein – was nicht?“", s:"Thema wächst unkontrolliert (Scope Creep). Du setzt freundlich Grenzen." },
+    { t:"Lass uns das kurz entwirren.", e:"„Was sind Fakten, was sind Annahmen?“", s:"Viele Meinungen, wenig Klarheit. Du sortierst ohne zu belehren." },
+    { t:"Ich hab da eine kleine Rückfrage, bevor wir’s festnageln.", e:"„Was ist die Voraussetzung?“", s:"Entscheidung steht an, du willst Risiko reduzieren ohne zu bremsen." },
+    { t:"Ich will’s nicht komplizierter machen – nur eindeutiger.", e:"„Wer macht was bis wann?“", s:"Unklare Zuständigkeiten. Du bringst Struktur mit Charme." },
+    { t:"Darf ich kurz die Perspektive wechseln?", e:"„Was wäre die einfachste Lösung?“", s:"Alle verrennen sich in Details. Du lenkst auf Einfachheit." },
+    { t:"Das klingt gut – lass uns es so formulieren, dass es jeder versteht.", e:"„Lass uns es so formulieren, dass es jeder versteht.“", s:"Fachsprache/Komplexität. Du übersetzt ohne herabzusetzen." },
+    { t:"Ich bin noch nicht bei „Nein“ – ich bin bei „noch nicht klar“.", e:"„Ich bin nicht dagegen – ich bin bei: noch nicht klar genug.“", s:"Du willst nicht blocken, brauchst mehr Klarheit." },
+    { t:"Ich glaube, wir sind näher dran, als es gerade wirkt.", e:"„Lass uns den gemeinsamen Teil greifen.“", s:"Spannungen: Du deeskalierst und findest Gemeinsamkeiten." },
+    { t:"Lass uns eine einfache Regel draus machen.", e:"„Wenn X, dann Y.“", s:"Wiederkehrendes Chaos: Du machst daraus eine Routine." },
+    { t:"Ich würde das gern kurz auf ‚praktisch‘ drehen.", e:"„Was machen wir heute konkret?“", s:"Zu viel Theorie. Du bringst es auf Umsetzung." }
+  ]},
+
+  konflikt: { label: "Konflikte", items: [
+    { t:"Ich sehe das anders – und ich erkläre auch gern warum.", e:"„Ich sehe das anders – und ich erkläre dir gern, wie ich drauf komme.“", s:"Du widersprichst, willst aber respektvoll bleiben." },
+    { t:"So kommen wir an eine Grenze.", e:"„So kommen wir an eine Grenze – entweder ändern wir den Ansatz oder das Ziel.“", s:"Die Diskussion dreht sich im Kreis." },
+    { t:"In der Form trägt das für mich nicht.", e:"„In der Form trägt das für mich nicht – dafür fehlen mir zwei Infos.“", s:"Du sollst zustimmen, aber Basis fehlt." },
+    { t:"Da reden wir gerade aneinander vorbei.", e:"„Was ist dein Kernpunkt?“", s:"Missverständnisse, unterschiedliche Begriffe." },
+    { t:"Lass uns beim Punkt bleiben.", e:"„Was genau soll heute entschieden werden?“", s:"Es wird persönlich/abschweifend." },
+    { t:"Ich merke, dass das Thema gerade Spannung erzeugt.", e:"„Lass uns kurz runterregeln.“", s:"Stimmung kippt; du benennst es ohne Schuld." },
+    { t:"Das ist ein valider Gedanke, aber nicht meiner.", e:"„Valider Gedanke – nur: ich würde ihn nicht so setzen.“", s:"Du respektierst Idee, setzt aber deine Linie." },
+    { t:"Hier brauchen wir Klarheit, keine Geschwindigkeit.", e:"„Lieber 5 Minuten Klarheit als 2 Wochen Nacharbeit.“", s:"Druck/Tempo – du priorisierst sauber." },
+    { t:"So fühlt sich das für mich nicht fair an.", e:"„Lass uns Rollen klären.“", s:"Ungleichgewicht/Schieflage." },
+    { t:"Ich möchte das sauber trennen.", e:"„Kritik am Vorgehen ist keine Kritik an dir.“", s:"Es wird persönlich genommen." },
+    { t:"Ich bin bereit, das zu klären – ruhig.", e:"„Ruhig und direkt.“", s:"Du signalisierst Gesprächsbereitschaft." },
+    { t:"Ich brauche hier einen respektvollen Ton.", e:"„Sonst kommen wir nicht weiter.“", s:"Ton wird scharf; du setzt Grenze." },
+    { t:"Ich höre dich – und ich bleibe bei meinem Punkt.", e:"„Ich höre dich – und bleibe trotzdem bei meinem Punkt.“", s:"Du erkennst an, lässt dich nicht wegschieben." },
+    { t:"Lass uns kurz definieren, was „Erfolg“ hier heißt.", e:"„Was heißt Erfolg hier konkret?“", s:"Unklarer Zielbegriff führt zu Streit." },
+    { t:"Ich will keine Schuldfrage – ich will eine Lösung.", e:"„Keine Schuldfrage – Lösung.“", s:"Fingerzeigen beginnt." },
+    { t:"Nicht einig ist okay. Unklar ist nicht okay.", e:"„Wir müssen nicht gleich sein – aber klar.“", s:"Meinungsverschiedenheit bleibt; du forderst Klarheit." },
+    { t:"Kurzer Reset: ein Schritt zurück, dann sauber weiter.", e:"„Kurzer Reset – dann weiter.“", s:"Eskalation droht." },
+    { t:"Wenn du magst: Ich fasse zusammen, was ich verstanden habe.", e:"„Ich fasse zusammen – korrigier mich, wenn’s nicht stimmt.“", s:"Viele Details; du reduzierst Missverständnisse." },
+    { t:"Das ist mir zu wichtig für nebenbei.", e:"„Das klären wir nicht zwischen Tür und Angel.“", s:"Ort/Zeit ungeeignet; du schützt Gespräch." },
+    { t:"Ich nehme dich ernst – und ich brauche trotzdem eine Grenze.", e:"„Ich nehme dich ernst – und brauche eine Grenze.“", s:"Empathie ja, aber du schützt dich/Prozess." },
+    { t:"Ich will dich nicht überfahren – ich will nur klar sein.", e:"„…was für mich gilt.“", s:"Grenzen setzen ohne Dominanz." },
+    { t:"Ich merke, ich werde gerade spitzer – ich will das nicht.", e:"„Lass uns kurz runterfahren.“", s:"Emotion steigt; du übernimmst Verantwortung." },
+    { t:"Ich bin bereit, meinen Teil zu prüfen – bist du bereit für deinen?", e:"„Ich prüfe meinen Teil – deinen auch?“", s:"Beide fühlen sich im Recht." },
+    { t:"Ich will das nicht gewinnen. Ich will das lösen.", e:"„Nicht Sieg – Lösung.“", s:"Machtkampf droht." },
+    { t:"Wenn wir so weitermachen, verlieren wir das Thema.", e:"„Wollen wir zurück auf die Sache?“", s:"Drift ins Persönliche." },
+    { t:"Ich brauche kurz einen Satz, der wirklich stimmt.", e:"„Was willst du eigentlich erreichen?“", s:"Nebelkerzen; du verlangst Kern." },
+    { t:"Ich kann damit leben, dass du anders tickst – ich brauche nur eine Vereinbarung.", e:"„…eine klare Vereinbarung.“", s:"Unterschiedliche Stile; du suchst Vertrag statt Umerziehung." },
+    { t:"Das war gerade hart formuliert. Ich mach’s nochmal besser.", e:"„Das war hart. Ich mach’s nochmal besser.“", s:"Du hast übers Ziel geschossen; Reparatur." },
+    { t:"Ich sehe deinen Punkt – und ich sehe die Nebenwirkung.", e:"„…die mir Sorgen macht.“", s:"Du erkennst an, bringst aber Risiko ein." },
+    { t:"Lass uns kurz entscheiden: reden wir über Lösung oder über Ärger?", e:"„Beides geht – nur nicht gleichzeitig.“", s:"Emotion vs. Lösung vermischt. Du strukturierst." }
+  ]},
+
+  fuehrung: { label: "Führung", items: [
+    { t:"Mir ist wichtig, dass wir das gemeinsam tragen.", e:"„Wir tragen das gemeinsam – niemand steht allein.“", s:"Druck steigt; du gibst Rückendeckung." },
+    { t:"Ich erwarte Klarheit, nicht Perfektion.", e:"„Lieber klar und iterativ als perfekt und zu spät.“", s:"Team blockiert aus Perfektionismus." },
+    { t:"Das ist dein Thema – und ich stehe dahinter.", e:"„Du führst das – ich stehe sichtbar dahinter.“", s:"Delegation; du gibst Ownership plus Schutz." },
+    { t:"Sag mir, wo du Unterstützung brauchst.", e:"„Ressourcen, Entscheidung, Rückendeckung – was brauchst du?“", s:"Mitarbeitende kämpfen; du bietest konkrete Hilfe." },
+    { t:"Wir entscheiden jetzt – und justieren später.", e:"„Entscheidung jetzt, Optimierung danach.“", s:"Zeitfenster klein; du verhinderst Analyse-Paralyse." },
+    { t:"Fehler sind okay, Unklarheit nicht.", e:"„Fehler ja – Unklarheit nein.“", s:"Kultur setzen; Fehler lernen, aber Anforderungen klar." },
+    { t:"Ich vertraue deiner Einschätzung.", e:"„Ich vertraue dir – gib mir die Eckdaten.“", s:"Empowerment ohne Mikro-Management." },
+    { t:"Das Ziel ist klar, der Weg bleibt offen.", e:"„Ziel fix, Weg flexibel.“", s:"Orientierung geben, aber Freiheit lassen." },
+    { t:"Ich brauche dazu eine saubere Grundlage.", e:"„Vor Freigabe: saubere Grundlage.“", s:"Risiko-Entscheidung; du forderst Fakten." },
+    { t:"Am Ende zählt, dass es für alle tragfähig ist.", e:"„Tragfähig – technisch und menschlich.“", s:"Du balancierst Ergebnis und Belastung." },
+    { t:"Wachstum ja – Verschleiß nein.", e:"„Ich will Entwicklung, nicht Burnout.“", s:"Team ist am Limit." },
+    { t:"Du hast Verantwortung. Und du hast mich im Rücken.", e:"„Verantwortung bei dir – Rücken bei mir.“", s:"Delegation; du gibst Mut." },
+    { t:"Sag früh, wenn etwas kippt.", e:"„Früh melden, dann können wir steuern.“", s:"Projektsteuerung; Frühwarnsystem." },
+    { t:"Was brauchst du konkret, um das gut zu liefern?", e:"„Was fehlt dir, damit’s gut wird?“", s:"Hindernisse entfernen." },
+    { t:"Gute Arbeit. Und jetzt schärfen wir den Anspruch.", e:"„Stark. Jetzt Level-up.“", s:"Anerkennung + nächster Schritt." },
+    { t:"Ich entscheide am Ende – aber ich höre vorher zu.", e:"„Ich entscheide, aber ich höre dich.“", s:"Rollen klar, nicht autoritär." },
+    { t:"Rahmen klar, Freiheit groß.", e:"„Rahmen klar – Inhalt frei.“", s:"Grenzen setzen, Raum geben." },
+    { t:"Sag’s transparent – auch wenn’s unbequem ist.", e:"„Transparenz schlägt Schönreden.“", s:"Wahrheit statt Politik." },
+    { t:"Intern klar, extern geschlossen.", e:"„Intern klären, extern schützen.“", s:"Konflikte innen lösen, außen gemeinsam." },
+    { t:"Zwei Optionen + Risiken – dann entscheide ich schnell.", e:"„2 Optionen, Risiken dazu – ich entscheide.“", s:"Entscheidungen beschleunigen." },
+    { t:"Ich will, dass du mutig bist – nicht allein.", e:"„Hol mich rein, wenn’s wackelt.“", s:"Mut + Sicherheit." },
+    { t:"Du musst nicht glänzen – du musst liefern, was stimmt.", e:"„Nicht Show – Substanz.“", s:"Präsentationsdruck reduzieren." },
+    { t:"Wenn du dich entscheiden musst: Qualität vor Geschwindigkeit.", e:"„Qualität vor Geschwindigkeit.“", s:"Prioritätenkonflikt." },
+    { t:"Sag mir nicht nur das Problem – sag mir, was du schon probiert hast.", e:"„Problem – und was hast du probiert?“", s:"Selbstständigkeit fördern." },
+    { t:"Ich will, dass du sichtbar wirst – ich schütze den Rücken.", e:"„Du wirst sichtbar – ich schütze dich.“", s:"Verantwortung übernehmen ohne Angst." },
+    { t:"Wir machen das transparent, bevor Gerüchte es übernehmen.", e:"„Transparent, bevor Flurfunk.“", s:"Unruhe proaktiv stoppen." },
+    { t:"Wenn du unsicher bist, bring eine Skizze – keine perfekte Lösung.", e:"„Skizze reicht.“", s:"Perfektionismus abbauen." },
+    { t:"Wir messen Fortschritt, nicht Heldentum.", e:"„Fortschritt – nicht Heldentum.“", s:"Überstunden-Kultur bremsen." },
+    { t:"Sag mir, wo’s knirscht – ich will’s früh hören.", e:"„Früh hören, früh steuern.“", s:"Eskalation vermeiden." },
+    { t:"Du darfst ‚Nein‘ sagen, solange du mir ‚Warum‘ gibst.", e:"„Nein ist okay – mit Warum.“", s:"Widerspruch ermöglichen, aber begründet." }
+  ]},
+
+  privat: { label: "Privat", items: [
+    { t:"Ich sag dir das ehrlich, weil du mir wichtig bist.", e:"„…nicht, um zu gewinnen.“", s:"Heikles Thema: du gibst Sicherheit." },
+    { t:"So fühlt sich das für mich gerade an.", e:"„…ein bisschen weit weg.“", s:"Gefühl teilen statt Vorwurf." },
+    { t:"Ich will dich verstehen, nicht überzeugen.", e:"„Erzähl’s mir.“", s:"Echter Austausch statt Debatte." },
+    { t:"Das hat mich mehr beschäftigt, als ich dachte.", e:"„Ich wollte es nicht wegdrücken.“", s:"Tiefe zeigen ohne Drama." },
+    { t:"Ich brauche da einen Moment.", e:"„…bevor ich antworte.“", s:"Nicht impulsiv reagieren." },
+    { t:"Ich bin nicht gegen dich – ich ringe mit dem Thema.", e:"„…nicht mit dir.“", s:"Streit droht; du trennst Person und Thema." },
+    { t:"Das ist mir zu wichtig für nebenbei.", e:"„…nicht zwischen Tür und Angel.“", s:"Timing passt nicht; du schützt Gespräch." },
+    { t:"Mir ist wichtig, dass wir ehrlich bleiben.", e:"„…auch wenn’s unangenehm ist.“", s:"Werte-Rahmen für Beziehung." },
+    { t:"Ich mag, wie du darüber denkst.", e:"„…das macht’s leichter.“", s:"Du würdigst Perspektive, baust Nähe." },
+    { t:"Lass uns da nicht dran vorbeireden.", e:"„…ich glaube, da liegt der Punkt.“", s:"Elefant im Raum sanft benennen." },
+    { t:"Ich brauche Nähe – aber ohne Druck.", e:"„Ich dränge dich nicht.“", s:"Nähe zeigen, Freiheit respektieren." },
+    { t:"Was brauchst du gerade – Raum oder Nähe?", e:"„Ich kann beides.“", s:"Du gibst Wahlmöglichkeiten." },
+    { t:"Ich will, dass wir uns beide sicher fühlen.", e:"„…nicht nur einer.“", s:"Balance in Bedürfnissen." },
+    { t:"Ich bin da. Und ich bin ruhig.", e:"„Kein Drama.“", s:"Du bringst Stabilität." },
+    { t:"Ich mag uns, wenn wir weich werden dürfen.", e:"„…ohne Angst.“", s:"Intimität stärken." },
+    { t:"Ich will dich nicht kontrollieren – ich will dich spüren.", e:"„…verbunden sein.“", s:"Bedürfnis erklären ohne Besitz." },
+    { t:"Wenn ich zu viel werde, sag’s mir bitte liebevoll.", e:"„Ich lerne.“", s:"Feedback erbitten ohne Verteidigung." },
+    { t:"Stille ist okay. Unklarheit ist schwer.", e:"„Klarheit hilft mir.“", s:"Funkstille: du betonst Klarheit." },
+    { t:"Ich will nicht Recht haben – ich will Verbindung.", e:"„…nicht Sieg.“", s:"Beziehung vor Ego." },
+    { t:"Danke, dass du mir zuhörst.", e:"„Das bedeutet mir viel.“", s:"Nach Gespräch: positives Verhalten verstärken." },
+    { t:"Ich vermisse dich gerade – ohne Drama.", e:"„Ich vermisse dich gerade – ohne Drama. Wollt’s nur ehrlich lassen.“", s:"Kurze Distanz, du zeigst Nähe ohne Druck." },
+    { t:"Darf ich dir kurz sagen, was das mit mir macht?", e:"„…ohne Vorwurf?“", s:"Gefühl teilen, nicht anklagen." },
+    { t:"Ich will dir nichts anhängen. Ich will nur klar sein.", e:"„…was ich brauche.“", s:"Grenze/Bedürfnis ohne Schuld." },
+    { t:"Ich bin gerade empfindlicher als sonst – und ich sag’s lieber.", e:"„…bevor ich komisch werde.“", s:"Trigger/Stress ankündigen statt explodieren." },
+    { t:"Ich mag uns. Und ich will uns gut behandeln.", e:"„…auch im Streit.“", s:"Nach Spannung: Beziehung priorisieren." },
+    { t:"Ich will dich nicht verlieren in deinem Tag.", e:"„…ein kleines Zeichen reicht.“", s:"Beide busy; minimal um Verbindung bitten." },
+    { t:"Wenn du gerade nicht reden willst, ist das okay. Ich bleibe freundlich.", e:"„…ich bleibe freundlich.“", s:"Partner zieht sich zurück; du respektierst das." },
+    { t:"Ich brauche ein kleines ‚Wir‘ heute.", e:"„…nur kurz.“", s:"Du brauchst Verbundenheit ohne lange Gespräche." },
+    { t:"Ich will dir nah sein – in deinem Tempo.", e:"„…in deinem Tempo.“", s:"Bindung sensibel; du bietest Sicherheit." },
+    { t:"Danke, dass du da bist. Ich vergesse das nicht.", e:"„…ich vergesse das nicht.“", s:"Wertschätzung nach Support." }
+  ]},
+
+  anmachen: { label: "Ins Gespräch kommen (Tiefe)", items: [
+    { t:"Hi – kurze Frage: Ist das gerade ein guter Moment?", e:"„…oder bist du mitten in was?“", s:"Du willst respektvoll starten und Zeitfenster checken." },
+    { t:"Ich wollte dich ansprechen, ohne großes Drehbuch.", e:"„…einfach kurz hallo.“", s:"Du willst natürlich wirken, kein Pickup-Vibe." },
+    { t:"Vielleicht unperfekt getimt, aber ehrlich: ich wollte dich kurz kennenlernen.", e:"„…ehrlich gesagt.“", s:"Mutig und transparent sein." },
+    { t:"Du wirkst angenehm ruhig. Das fällt mir gerade auf.", e:"„…das ist selten.“", s:"Beobachtungs-Kompliment statt Oberfläche." },
+    { t:"Ich mag echte Gespräche. Darf ich hallo sagen?", e:"„…ohne Smalltalk-Zwang.“", s:"Du bietest Tiefe, lässt Wahl." },
+    { t:"Ich hab dich wahrgenommen und dachte: Das könnte ein schönes Gespräch werden.", e:"„…mehr nicht.“", s:"Wertschätzung ohne Erwartung." },
+    { t:"Kein großer Grund – nur Lust, dich kennenzulernen.", e:"„…ganz schlicht.“", s:"Ehrlich, ohne zu überhöhen." },
+    { t:"Das ist kein Spruch – eher ein neugieriges Hallo.", e:"„…ich bin einfach neugierig.“", s:"Druck rausnehmen." },
+    { t:"Bist du eher Gespräch oder eher Ruhe? Ich wollt’s kurz fühlen.", e:"„…damit ich’s nicht störe.“", s:"Du respektierst Persönlichkeit/Tempo." },
+    { t:"Hi. Ich bin [Name]. Mehr erstmal nicht.", e:"„…(Lächeln. Pause.)“", s:"Minimaler Einstieg, ruhig wirken." },
+    { t:"Du lässt Raum beim Reden. Das mag ich.", e:"„…das ist selten.“", s:"Du würdigst Kommunikationsstil." },
+    { t:"Wenn’s nicht passt: alles gut. Ich geh entspannt weiter.", e:"„Kein Druck.“", s:"Exit-Sicherheit geben." },
+    { t:"Ich fand deinen Blick gerade ehrlich.", e:"„…und das hat mich angezogen.“", s:"Resonanz benennen." },
+    { t:"Du wirkst, als müsstest du dich nicht verkaufen.", e:"„…das hat Stil.“", s:"Authentizität würdigen." },
+    { t:"Was begeistert dich wirklich – nicht nur so nebenbei?", e:"„…ich bin neugierig.“", s:"Direkt in echte Frage." },
+    { t:"Wenn du nur Smalltalk willst, bin ich heute freundlich raus.", e:"„…ganz ohne Drama.“", s:"Du setzt Stil ohne Arroganz." },
+    { t:"Du wirkst nicht glatt. Das finde ich gut.", e:"„…eher echt.“", s:"Charakter statt Oberfläche." },
+    { t:"Keine Agenda. Nur Interesse.", e:"„…mehr nicht.“", s:"Manipulationsverdacht rausnehmen." },
+    { t:"Womit war dein Tag heute wirklich voll – Kopf oder Herz?", e:"„…wenn du teilen magst.“", s:"Tiefe anbieten, Wahl lassen." },
+    { t:"Kleiner Kaffee, 20 Minuten, ohne großes Ding – ja oder nein?", e:"„…ganz entspannt.“", s:"Klarer Rahmen, wenig Druck." },
+    { t:"Du wirkst, als würdest du dich nicht beeindrucken lassen – das mag ich.", e:"„Du wirkst, als würdest du dich nicht beeindrucken lassen.“", s:"Charakter-Kompliment." },
+    { t:"Ich kann Smalltalk – aber ich bevorzuge echt. Wie ist’s bei dir?", e:"„Wie ist’s bei dir?“", s:"Du setzt deinen Stil, fragst nach ihrem." },
+    { t:"Ich bin neugierig, wie du lachst, wenn du dich wohlfühlst.", e:"„…wenn du dich wohlfühlst.“", s:"Zart-romantisch bei passender Stimmung." },
+    { t:"Darf ich dir ein Kompliment machen, das nicht oberflächlich ist?", e:"„…ich frag lieber vorher.“", s:"Consent + Respekt." },
+    { t:"Ich mag Menschen, die nicht hektisch wirken. Du gehörst dazu.", e:"„Das ist angenehm.“", s:"Ruhiger Moment." },
+    { t:"Ich hab kurz gezögert – und mich dann für Mut entschieden.", e:"„…also: hallo.“", s:"Verletzlichkeit ohne Kleinmachen." },
+    { t:"Wenn du gleich wieder weg bist: Ich wollte wenigstens Hallo gesagt haben.", e:"„…wenigstens Hallo.“", s:"Zeitfenster klein." },
+    { t:"Du musst nicht antworten – ich wollte dich nur kurz kennenlernen.", e:"„…ohne Druck.“", s:"Souverän, respektvoll." },
+    { t:"Was ist eine Sache, die dich gerade wirklich freut?", e:"„…wirklich.“", s:"Positiv-tiefe Frage." },
+    { t:"Ich glaube, wir könnten ein gutes Gespräch haben. Lust auf 10 Minuten?", e:"„10 Minuten?“", s:"Kurz, klar, erwachsen." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Ins Gespräch kommen mit Humor */
+  humor: { label: "Ins Gespräch kommen mit Humor", items: [
+    { t:"Ich bin schlecht im Ansprechen – aber gut im Ehrlichsein.", e:"„Ich bin schlecht im Ansprechen. Aber gut im Ehrlichsein: Ich wollte hallo sagen.“", s:"Du bist leicht nervös und nutzt das offen und sympathisch." },
+    { t:"Kein Anmachspruch. Ich hab mein Skript vergessen.", e:"„Kein Anmachspruch – ich hab mein Skript vergessen. Reicht ein echtes Hallo?“", s:"Spontane Begegnung, du willst natürlich wirken." },
+    { t:"Ich hab kurz überlegt, cool zu wirken. Hat nicht geklappt.", e:"„Ich hab kurz überlegt, cool zu wirken. Hat nicht geklappt – also sag ich hallo.“", s:"Humorvolle Ehrlichkeit, entwaffnet sofort." },
+    { t:"Ich verspreche nichts – außer ein nettes Gespräch.", e:"„Ich verspreche nichts. Außer ein nettes Gespräch – wenn du magst.“", s:"Druck rausnehmen, souverän bleiben." },
+    { t:"Ich bin kein Fan von peinlichen Momenten. Aber hier sind wir.", e:"„Ich bin kein Fan von peinlichen Momenten – aber hier sind wir. Hi.“", s:"Awkward Situation (Warten/Schlange/Bahn), du machst’s leicht." },
+    { t:"Ich wollte etwas Kluges sagen. Jetzt bist du dran.", e:"„Ich wollte etwas Kluges sagen. Jetzt bist du dran.“ (Lächeln)", s:"Spielerisch, lädt sie ein zu übernehmen." },
+    { t:"Ich hab keinen Plan. Aber gute Absichten.", e:"„Kein Plan – aber gute Absichten. Reicht das für ein Hallo?“", s:"Locker, offen, null Manipulationsvibe." },
+    { t:"Ich teste gerade Mut. Du bist das Experiment.", e:"„Ich teste gerade Mut. Du bist das Experiment – ganz ungefährlich.“", s:"Humorvoll-provokant, aber freundlich." },
+    { t:"Ich bin besser im Zuhören als im Beeindrucken.", e:"„Ich bin besser im Zuhören als im Beeindrucken. Wollen wir das testen?“", s:"Humor mit Tiefe – sehr attraktiv." },
+    { t:"Ich wollte kurz prüfen, ob Sympathie auch ohne WLAN funktioniert.", e:"„Ich wollte kurz prüfen, ob Sympathie auch ohne WLAN funktioniert.“", s:"Modern, witzig, gut im Café/unterwegs." },
+
+    { t:"Keine Sorge, ich bleib freundlich – egal wie das ausgeht.", e:"„Keine Sorge. Ich bleib freundlich – egal wie das ausgeht.“", s:"Du gibst Exit-Sicherheit." },
+    { t:"Ich bin nicht lost – nur neugierig.", e:"„Ich bin nicht lost. Nur neugierig: Wie heißt du?“", s:"Kurzer Einstieg im Vorbeigehen." },
+    { t:"Ich hab beschlossen, heute ein bisschen mutig zu sein.", e:"„Heute ein bisschen mutig – und du bist Teil davon.“", s:"Leichtes Kompliment ohne Druck." },
+    { t:"Ich sammle gute Gespräche. Du wirkst vielversprechend.", e:"„Ich sammle gute Gespräche – du wirkst vielversprechend.“", s:"Charmant und spielerisch." },
+    { t:"Ich dachte mir: Entweder ich sag hallo – oder ich bereue’s.", e:"„Also sag ich hallo.“", s:"Sehr menschlich, sehr sympathisch." },
+    { t:"Ich bin kein Entertainer. Aber ich bin echt.", e:"„Kein Entertainer – aber echt. Reicht das für ein Hallo?“", s:"Humor + Haltung." },
+    { t:"Ich wollte kurz Hallo sagen, bevor der Moment wegläuft.", e:"„Bevor der Moment wegläuft: Hallo.“", s:"Kurz, poetisch, nicht kitschig." },
+    { t:"Ich verspreche, nicht awkward zu werden. Also… kaum.", e:"„Ich verspreche: kaum awkward.“", s:"Selbstironie bei Nervosität." },
+    { t:"Ich bin besser in Gesprächen als in Startsätzen.", e:"„Deshalb fang ich einfach an: Hi.“", s:"Wenn dir Einstiege schwerfallen." },
+    { t:"Falls du dich fragst: Ja, ich hab Mut zusammengesammelt.", e:"„Hat kurz gedauert – jetzt bin ich da.“", s:"Humorvoll + verletzlich." },
+
+    { t:"Ich bin nicht hier, um zu überzeugen. Nur um zu schauen.", e:"„Ob ein Gespräch entsteht.“", s:"Druck rausnehmen." },
+    { t:"Ich hab keinen Spruch. Nur Interesse.", e:"„Und ein Lächeln.“", s:"Minimalistisch." },
+    { t:"Ich dachte, wir probieren kurz ‚Mensch sein‘.", e:"„Ohne Rollen.“", s:"Wenn du ruhig und warm wirken willst." },
+    { t:"Wenn das hier eine gute Anekdote wird – umso besser.", e:"„Wenn nicht, war’s trotzdem freundlich.“", s:"Souveräne Leichtigkeit." },
+    { t:"Ich hab gerade zwei Optionen: Hallo sagen oder später grübeln.", e:"„Ich nehm Hallo.“", s:"Guter Einstieg beim Vorbeigehen." },
+    { t:"Ich kann dich kurz ansprechen – oder ich tu’s professionell: ‚Guten Tag‘.", e:"„Was ist dir lieber?“", s:"Humor in formellem Umfeld." },
+    { t:"Ich will nicht stören – nur kurz herausfinden, ob du nett bist.", e:"„Wissenschaftliche Neugier.“", s:"Spielerisch, aber respektvoll." },
+    { t:"Ich bin gerade im ‚mutig aber höflich‘-Modus.", e:"„Hallo 🙂“", s:"Kurz und charmant." },
+    { t:"Ich wollte dich ansprechen, bevor mein Gehirn 100 Gründe erfindet.", e:"„Also: Hi.“", s:"Wenn du zum Overthinking neigst." },
+    { t:"Ich geb dir zwei Sekunden: magst du kurz lächeln oder direkt reden?", e:"„Beides ist okay.“", s:"Locker-flirtig, wenn Stimmung passt." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: WhatsApp */
+  whatsapp: { label: "WhatsApp (kurz & empathisch)", items: [
+    { t:"Ich bin gerade gedanklich bei dir.", e:"„Ich bin gerade gedanklich bei dir.“", s:"2–3 Stunden Stille, du willst Nähe senden ohne Fragezeichen." },
+    { t:"Nur ein leises Hallo von mir.", e:"„Nur ein leises Hallo von mir 🙂“", s:"Präsent sein, ohne zu fordern." },
+    { t:"Ich hoffe, du bist gerade gut bei dir.", e:"„Ich hoffe, du bist gerade gut bei dir.“", s:"Du vermutest Stress; sendest Fürsorge." },
+    { t:"Ich denk an dich – ohne Erwartung.", e:"„…ohne Erwartung.“", s:"Damit es nicht wie Kontrolle wirkt." },
+    { t:"Falls es gerade still ist: Ich halte das mit dir aus.", e:"„…ich halte das aus.“", s:"Du signalisierst Reife statt Druck." },
+    { t:"Ich wollte dir kurz Nähe dalassen.", e:"„…nur kurz.“", s:"Wärme schicken, ohne Gespräch erzwingen." },
+    { t:"Kein Anlass. Nur Verbundenheit.", e:"„Kein Anlass. Nur Verbundenheit.“", s:"Bindung senden, ohne Thema." },
+    { t:"Ich mag dich auch in der Pause.", e:"„…auch in der Pause.“", s:"Zwischenräume entdramatisieren." },
+    { t:"Wenn du Raum brauchst, bin ich trotzdem da.", e:"„…trotzdem da.“", s:"Freiraum respektieren + Stabilität." },
+    { t:"Ein kleiner Gedanke an dich. Mehr nicht.", e:"„…mehr nicht.“", s:"Maximal kurz, nicht kalt." },
+
+    { t:"Ich schicke dir kurz Ruhe rüber.", e:"„Nur ein bisschen Ruhe rübergeschickt.“", s:"Sie wirkt gestresst; du beruhigst ohne Analyse." },
+    { t:"Ich hoffe, dein Tag ist freundlich zu dir.", e:"„Wenn nicht: ich bin da.“", s:"Wenn du nicht weißt, wie’s ihr geht." },
+    { t:"Kein Druck – ich wollte nur kurz da sein.", e:"„Kein Druck. Nur kurz da.“", s:"Du willst nicht klammern." },
+    { t:"Wenn du später Luft hast, freu ich mich auf ein Zeichen.", e:"„Später reicht.“", s:"Kontakt anbieten, ohne Tempo zu verlangen." },
+    { t:"Ich bin nicht sauer – nur verbunden.", e:"„Nur verbunden.“", s:"Wenn Funkstille sonst schnell missverstanden wird." },
+    { t:"Ich hoffe, du fühlst dich gerade sicher.", e:"„…wirklich.“", s:"Wenn sie emotional empfindlich ist." },
+    { t:"Ich lass dir kurz was Gutes hier: Du bist nicht allein.", e:"„Du bist nicht allein.“", s:"Wenn sie einen schweren Tag haben könnte." },
+    { t:"Ich will nichts klären – nur kurz Nähe schicken.", e:"„Nur Nähe.“", s:"Nach Spannung, ohne neue Diskussion." },
+    { t:"Wenn du gerade im Tunnel bist: ich steh am Rand und winke.", e:"„Ganz leise 🙂“", s:"Humorvoll, aber sanft bei Stress." },
+    { t:"Ich bin da – auch wenn’s heute still ist.", e:"„Auch dann.“", s:"Stabilität in ruhigen Phasen." },
+
+    { t:"Nur damit du’s weißt: Ich halte dich in Gedanken warm.", e:"„Mehr muss nicht.“", s:"Zärtlich, kurz, ohne Forderung." },
+    { t:"Ich hab gerade kurz an dich gedacht und musste lächeln.", e:"„Wollt’s dir lassen.“", s:"Positive Mini-Nachricht." },
+    { t:"Wenn du keinen Kopf fürs Antworten hast: alles gut.", e:"„Alles gut.“", s:"Sehr wichtig: Druck raus." },
+    { t:"Ich wünsch dir gerade einen Moment ohne Lärm.", e:"„Einen kleinen Moment.“", s:"Wenn sie überfordert ist." },
+    { t:"Ich bin erreichbar – und ich bin ruhig.", e:"„Kein Drama.“", s:"Wenn sie Angst vor Konflikten hat." },
+    { t:"Ein kurzer Check-in ohne Fragezeichen.", e:"„Nur ein Punkt von mir.“", s:"Du meldest dich, ohne Antworten zu ziehen." },
+    { t:"Wenn du magst, erzähl später in 2 Sätzen, wie’s dir geht.", e:"„2 Sätze reichen.“", s:"Leichtes Gespräch öffnen." },
+    { t:"Ich respektiere deinen Tag. Ich vermisse dich trotzdem kurz.", e:"„Trotzdem kurz.“", s:"Nähe + Respekt kombiniert." },
+    { t:"Ich hoffe, du hast jemanden, der heute gut zu dir ist. Ich wär gern einer davon.", e:"„Ich wär gern einer davon.“", s:"Sehr warm, ohne klammern." },
+    { t:"Ich bleib freundlich. Auch wenn ich dich grad vermisse.", e:"„Ich bleib freundlich.“", s:"Wenn du dich leicht zurückgesetzt fühlst." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Benimm & Stil */
+  benimm: { label: "Benimm & Stil", items: [
+    { t:"Darf ich kurz? Wenn’s gerade passt.", e:"„Darf ich kurz? Wenn’s gerade passt — sonst gerne später.“", s:"Ansprechen, ohne zu stören." },
+    { t:"Ich halte es gern angenehm – für uns beide.", e:"„Ich halte es gern angenehm – für uns beide.“", s:"Du setzt ruhigen Ton." },
+    { t:"Ich bin pünktlich – nicht aus Zwang, sondern aus Stil.", e:"„Pünktlich ist für mich Respekt.“", s:"Date/Meeting – Haltung zeigen." },
+    { t:"Wenn ich zu direkt bin, sag’s mir – ich kann auch sanft.", e:"„Sag’s ruhig – ich justiere.“", s:"Du willst ehrlich sein, ohne zu verletzen." },
+    { t:"Ich mag klare Absprachen. Dann wird’s leicht.", e:"„Kurz klären, dann genießen.“", s:"Planung/Date/Party." },
+    { t:"Ich frage lieber, als zu raten.", e:"„Ich frag kurz, bevor ich’s falsch deute.“", s:"Signale unklar." },
+    { t:"Du musst nichts beweisen. Ich auch nicht.", e:"„Wir können einfach sein.“", s:"Performance-Druck rausnehmen." },
+    { t:"Ich rede gern respektvoll – auch wenn’s locker ist.", e:"„Locker ja, respektvoll immer.“", s:"Umfeld wird flapsig." },
+    { t:"Dein Tempo zählt. Ich dränge nicht.", e:"„Dein Tempo zählt.“", s:"Nähe/Distanz fein." },
+    { t:"Ich bin lieber charmant als laut.", e:"„Ich bleib bei ruhig.“", s:"Lautes Umfeld." },
+
+    { t:"Ich lasse Menschen ausreden. Das ist mein Luxus.", e:"„Ich lasse ausreden – dann wird’s besser.“", s:"Gesprächskultur zeigen." },
+    { t:"Ich sage Danke, wenn’s passt – nicht nur aus Pflicht.", e:"„Danke – das war aufmerksam von dir.“", s:"Wertschätzung im Alltag." },
+    { t:"Ich korrigiere leise, nicht vor Publikum.", e:"„Lass uns das kurz unter vier Augen klären.“", s:"Stilvolle Konfliktvermeidung." },
+    { t:"Ich bin ehrlich, aber nicht grob.", e:"„Ehrlich ja – grob nein.“", s:"Tonlinie setzen." },
+    { t:"Ich frage nach, bevor ich urteile.", e:"„Hilf mir kurz: Wie meinst du das?“", s:"Missverständnisse vermeiden." },
+    { t:"Ich halte Blickkontakt – aber ich starre nicht.", e:"„Ich will präsent sein, nicht übergriffig.“", s:"Feinsinniger Flirt/Business." },
+    { t:"Ich behandle Servicepersonal wie Menschen.", e:"„Bitte, danke – immer.“", s:"Charakter zeigt sich da." },
+    { t:"Ich komme nicht zu nah, bevor es passt.", e:"„Ich halte Abstand, bis du ihn klein machst.“", s:"Respektvolle Körpersprache." },
+    { t:"Ich bringe Dinge zu Ende, bevor ich neue starte.", e:"„Sonst wird’s unruhig.“", s:"Alltag/Organisation." },
+    { t:"Ich bin lieber verbindlich als spannend.", e:"„Spannend wird’s trotzdem.“", s:"Verlässlichkeit attraktiv machen." },
+
+    { t:"Ich halte mein Wort klein, aber echt.", e:"„Lieber wenig versprechen, viel halten.“", s:"Vertrauen aufbauen." },
+    { t:"Ich mache Komplimente nur, wenn ich’s wirklich meine.", e:"„Sonst lass ich’s.“", s:"Nicht schleimig wirken." },
+    { t:"Ich respektiere ein Nein sofort.", e:"„Alles gut – wirklich.“", s:"Souverän bei Ablehnung." },
+    { t:"Ich gehe nicht in Chats baden. Ich kläre Dinge lieber echt.", e:"„Telefon/kurz treffen ist mir lieber.“", s:"WhatsApp-Missverständnisse vermeiden." },
+    { t:"Ich höre zu, um zu verstehen – nicht um zu antworten.", e:"„Erzähl erst mal.“", s:"Zuhören als Stil." },
+    { t:"Ich bleibe freundlich, auch wenn’s nicht passt.", e:"„Kein Stress – trotzdem schön.“", s:"Souveränes Abwenden." },
+    { t:"Ich stelle mich kurz vor. Das macht’s leichter.", e:"„Hi, ich bin …“", s:"Neue Gruppen." },
+    { t:"Ich übernehme Verantwortung für meinen Ton.", e:"„Wenn das hart klang: ich formuliere neu.“", s:"Reparaturfähigkeit." },
+    { t:"Ich halte Privates privat – und das ist Absicht.", e:"„Ich erzähl’s dir gern später ruhig.“", s:"Grenzen in Gruppen." },
+    { t:"Ich bin aufmerksam – aber ich spiele keine Spielchen.", e:"„Spielchen sind mir zu anstrengend.“", s:"Reife signalisieren." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Gute Nacht */
+  guteNacht: { label: "Gute Nacht", items: [
+    { t:"Gute Nacht. Ich hoffe, dein Kopf wird leiser.", e:"„Gute Nacht. Ich hoffe, dein Kopf wird leiser und dein Herz leichter.“", s:"Sie hatte einen vollen Tag." },
+    { t:"Schlaf gut. Ich lass dir nur kurz Wärme da.", e:"„Schlaf gut. Nur kurz ein bisschen Wärme von mir.“", s:"Kurz und weich." },
+    { t:"Gute Nacht – ich denk an dich, ganz ruhig.", e:"„…ohne Druck.“", s:"Nähe ohne Erwartung." },
+    { t:"Ich wünsch dir einen sanften Abschluss heute.", e:"„Einen sanften Abschluss – und morgen einen guten Start.“", s:"Stressiger Tag." },
+    { t:"Wenn heute schwer war: Du musst es nicht allein tragen.", e:"„Du musst es nicht allein tragen. Gute Nacht.“", s:"Sie wirkt belastet." },
+    { t:"Gute Nacht. Ich mag dich – auch in stillen Tagen.", e:"„…auch wenn’s heute ruhig war.“", s:"Nach wenig Kontakt." },
+    { t:"Schlaf gut. Morgen ist ein neuer Versuch mit weniger Lärm.", e:"„Heute darf zu Ende sein.“", s:"Chaotischer Tag." },
+    { t:"Gute Nacht. Danke, dass es dich gibt.", e:"„Danke, dass es dich gibt.“", s:"Wertschätzung pur." },
+    { t:"Ich hoffe, du findest gleich diesen einen ruhigen Atemzug.", e:"„…bei dem alles kurz okay ist.“", s:"Unruhe/Overthinking." },
+    { t:"Schlaf gut. Ich bin da – ohne etwas zu wollen.", e:"„Ohne etwas zu wollen.“", s:"Druck rausnehmen." },
+
+    { t:"Gute Nacht. Heute war genug.", e:"„Heute war genug. Du darfst loslassen.“", s:"Wenn sie sich treibt." },
+    { t:"Schlaf gut. Ich halte dich im Guten.", e:"„Ganz leise.“", s:"Zärtlich ohne Kitsch." },
+    { t:"Gute Nacht. Keine Erwartungen, nur Nähe.", e:"„Nur Nähe.“", s:"Nach Funkstille." },
+    { t:"Wenn dein Kopf rattert: Ich schick dir Stopp-Schilder.", e:"„Stopp. Atmen. Schlafen.“", s:"Bei Grübelschleife." },
+    { t:"Gute Nacht. Du musst heute nichts mehr lösen.", e:"„Morgen reicht.“", s:"Problemstress." },
+    { t:"Schlaf gut. Ich wünsche dir einen Traum ohne Schwere.", e:"„Ohne Schwere.“", s:"Emotionaler Tag." },
+    { t:"Gute Nacht. Ich bin stolz, wie du dich heute gehalten hast.", e:"„Auch wenn’s nicht leicht war.“", s:"Sie hatte viel zu tragen." },
+    { t:"Schlaf gut. Ich bin nah – nicht laut.", e:"„Nicht laut.“", s:"Sensible Person." },
+    { t:"Gute Nacht. Danke für dein Heute.", e:"„Danke für dein Heute.“", s:"Wenn du Wertschätzung zeigen willst." },
+    { t:"Wenn du gleich wegkippst: Ich geb dir ein leises ‚Wir‘.", e:"„Wir.“", s:"Kurzer Anker." },
+
+    { t:"Gute Nacht. Ich hoffe, du bist sanft zu dir.", e:"„Sanft zu dir.“", s:"Selbstkritik." },
+    { t:"Schlaf gut. Ich lass dir einen kleinen Frieden da.", e:"„Einen kleinen Frieden.“", s:"Wenn sie innerlich unruhig ist." },
+    { t:"Gute Nacht. Morgen musst du nicht perfekt sein.", e:"„Nur echt.“", s:"Leistungsdruck." },
+    { t:"Schlaf gut. Wenn was drückt: wir reden morgen ruhig.", e:"„Morgen ruhig.“", s:"Offenes Thema." },
+    { t:"Gute Nacht. Ich mag dich in jedem Tempo.", e:"„In jedem Tempo.“", s:"Nähe/Distanz-Thema." },
+    { t:"Schlaf gut. Ich bin dankbar für dich.", e:"„Echt dankbar.“", s:"Zuneigung klar." },
+    { t:"Gute Nacht. Leg dich hin, nicht deine Gedanken.", e:"„Nur dich.“", s:"Humorvoll sanft." },
+    { t:"Schlaf gut. Ich wünsche dir Stille im Kopf.", e:"„Stille im Kopf.“", s:"Overthinking." },
+    { t:"Gute Nacht. Ein Kuss in Gedanken – ohne Pflicht.", e:"„Ohne Pflicht.“", s:"Romantisch, aber frei." },
+    { t:"Schlaf gut. Ich melde mich morgen – mit Ruhe.", e:"„Mit Ruhe.“", s:"Verbindlichkeit ohne Druck." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Guten Morgen */
+  gutenMorgen: { label: "Guten Morgen", items: [
+    { t:"Guten Morgen. Ich wünsch dir einen ruhigen Start.", e:"„Ruhiger Start – und dann Schritt für Schritt.“", s:"Wenn sie morgens schnell Stress hat." },
+    { t:"Morgen 🙂 Ich hoffe, du hast heute ein bisschen Rückenwind.", e:"„Heute Rückenwind – wenigstens ein bisschen.“", s:"Kurz, warm, nicht schwer." },
+    { t:"Guten Morgen. Ein kleiner Gedanke an dich.", e:"„Nur kurz: ein kleiner Gedanke an dich.“", s:"Präsenz ohne Erwartung." },
+    { t:"Morgen! Wie fühlt sich dein Tag heute an – eher Kopf oder Herz?", e:"„Eher Kopf oder Herz heute?“", s:"Wenn ihr vertrauter seid." },
+    { t:"Guten Morgen. Ich hoffe, du bist lieb zu dir heute.", e:"„Lieb zu dir – das zählt.“", s:"Wenn sie zu streng mit sich ist." },
+
+    { t:"Guten Morgen. Ich schick dir einen kleinen Ruhe-Kaffee.", e:"„Virtuell. Ohne Koffein-Zwang 🙂“", s:"Humorvoll sanft." },
+    { t:"Morgen. Ich hoffe, heute wird freundlich zu dir.", e:"„Freundlich zu dir.“", s:"Wenn du nicht weißt, wie ihr Tag wird." },
+    { t:"Guten Morgen. Du musst heute nicht alles schaffen.", e:"„Nur das Nächste.“", s:"Leistungsdruck." },
+    { t:"Morgen 🙂 Wenn’s heute laut wird: bleib bei dir.", e:"„Bleib bei dir.“", s:"Stressiger Arbeitstag." },
+    { t:"Guten Morgen. Ich bin da – ohne Tempo.", e:"„Ohne Tempo.“", s:"Sie reagiert empfindlich auf Druck." },
+
+    { t:"Morgen! Ich wünsch dir einen Moment, der leicht ist.", e:"„Nur ein Moment reicht.“", s:"Wenn Tage schwer sind." },
+    { t:"Guten Morgen. Ich hoffe, du hast heute jemanden, der dich gut behandelt.", e:"„Ich wär gern einer davon.“", s:"Zärtlich, ohne Klammer." },
+    { t:"Morgen 🙂 Ich denk an dich – kurz und ehrlich.", e:"„Kurz und ehrlich.“", s:"Sehr kurz halten." },
+    { t:"Guten Morgen. Wenn du magst: ein Zeichen reicht.", e:"„Ein Zeichen reicht.“", s:"Wenn ihr wenig schreibt." },
+    { t:"Morgen. Ich wünsche dir Klarheit statt Chaos.", e:"„Klarheit statt Chaos.“", s:"Wenn sie überfordert ist." },
+
+    { t:"Guten Morgen. Heute bitte freundlich mit dir reden.", e:"„Wie mit jemandem, den du magst.“", s:"Selbstwert stärken." },
+    { t:"Morgen 🙂 Ich hoffe, du hast gut geschlafen – wenn nicht: ich bin trotzdem nett.", e:"„Ich bin trotzdem nett 🙂“", s:"Schlafmangel." },
+    { t:"Guten Morgen. Ich freu mich, dass du da bist.", e:"„Einfach so.“", s:"Liebevolle Bestätigung." },
+    { t:"Morgen. Kein Plan für heute? Reicht: ankommen.", e:"„Ankommen reicht.“", s:"Wenn sie sich verloren fühlt." },
+    { t:"Guten Morgen. Ich wünsch dir einen Tag ohne unnötige Kämpfe.", e:"„Ohne unnötige Kämpfe.“", s:"Wenn Konflikte erwarten." },
+
+    { t:"Morgen 🙂 Wenn du heute kurz wackelst: das ist menschlich.", e:"„Menschlich.“", s:"Sanft normalisieren." },
+    { t:"Guten Morgen. Ich schick dir ein kleines ‚Du schaffst das‘ – ohne Druck.", e:"„Ohne Druck.“", s:"Motivation ohne Druck." },
+    { t:"Morgen. Wenn du heute wenig Kapazität hast: ich versteh’s.", e:"„Ich versteh’s.“", s:"Wenn sie überfordert ist." },
+    { t:"Guten Morgen. Ich wünsch dir einen Tag, der nicht zieht.", e:"„Der nicht zieht.“", s:"Wenn sie müde wirkt." },
+    { t:"Morgen 🙂 Ich bin stolz, wie du dich hältst.", e:"„Auch wenn’s keiner sieht.“", s:"Wertschätzung für Stillen Kampf." },
+
+    { t:"Guten Morgen. Ich hoffe, du fühlst dich heute sicher.", e:"„Sicher.“", s:"Wenn sie sensibel ist." },
+    { t:"Morgen. Heute bitte: ein bisschen leichter atmen.", e:"„Leichter atmen.“", s:"Stress/Angst." },
+    { t:"Guten Morgen. Wenn du willst, hör ich später zu.", e:"„Später reicht.“", s:"Zuhören anbieten." },
+    { t:"Morgen 🙂 Ich denk an dich – und ich dräng dich nicht.", e:"„Ich dräng dich nicht.“", s:"Sehr wichtig für Distanz-Situationen." },
+    { t:"Guten Morgen. Ich wünsche dir heute ein kleines ‚Ja‘ vom Leben.", e:"„Ein kleines Ja.“", s:"Poetisch, kurz." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Date */
+  date: { label: "Date", items: [
+    { t:"Ich bin froh, dass wir uns sehen. Lass uns’s leicht halten.", e:"„Kein Stress – einfach wir.“", s:"Date-Start, Nervosität rausnehmen." },
+    { t:"Was wäre für dich heute ein richtig guter Abend?", e:"„Was wäre heute ‚gut‘ für dich?“", s:"Bedürfnisse abholen." },
+    { t:"Darf ich dir eine Frage stellen, die nicht Smalltalk ist?", e:"„Nur wenn’s passt.“", s:"Tiefe respektvoll öffnen." },
+    { t:"Wenn dir etwas nicht passt, sag’s bitte. Ich kann damit gut umgehen.", e:"„Sag’s ruhig – ich kann das.“", s:"Sicherheit geben." },
+    { t:"Ich bin hier, um dich kennenzulernen – nicht um dich zu überzeugen.", e:"„Kennenlernen, nicht verkaufen.“", s:"Reife Haltung." },
+
+    { t:"Wir müssen heute nichts beweisen.", e:"„Wir dürfen einfach schauen.“", s:"Performance-Druck raus." },
+    { t:"Magst du eher ruhig starten oder direkt tief?", e:"„Beides ist okay.“", s:"Tempo abfragen." },
+    { t:"Was macht dich gerade wirklich glücklich?", e:"„Nicht „ganz okay“ – wirklich.“", s:"Positive Tiefe." },
+    { t:"Was ist etwas, das du an Menschen sofort spürst?", e:"„Was fällt dir sofort auf?“", s:"Spannende Frage ohne Intimitätsdruck." },
+    { t:"Wenn du heute nur einen Satz mitnimmst – welcher soll’s sein?", e:"„Ich bin neugierig.“", s:"Spielerisch, aber erwachsen." },
+
+    { t:"Ich mag, dass das hier gerade nicht hektisch ist.", e:"„Das fühlt sich gut an.“", s:"Ruhe benennen." },
+    { t:"Wenn du magst: Ich sag dir, was mir an dir auffällt – ohne Kitsch.", e:"„Ohne Kitsch.“", s:"Kompliment ankündigen." },
+    { t:"Ich will ehrlich sein: Ich bin ein bisschen nervös.", e:"„Aber auf die gute Art.“", s:"Verletzlichkeit zeigen." },
+    { t:"Was ist für dich ein gutes Gespräch?", e:"„Woran merkst du: das passt?“", s:"Meta-Frage, sehr gut." },
+    { t:"Wir können auch einfach nur lachen. Das reicht manchmal.", e:"„Lachen reicht manchmal.“", s:"Druck raus." },
+
+    { t:"Wie fühlst du dich am wohlsten – eher geplant oder spontan?", e:"„Geplant oder spontan?“", s:"Date-Stil herausfinden." },
+    { t:"Wenn du heute Grenzen hast: sag’s bitte. Ich respektier das.", e:"„Ich respektier das.“", s:"Consent & Sicherheit." },
+    { t:"Was ist eine Sache, auf die du stolz bist?", e:"„Ganz ehrlich.“", s:"Stärke und Charakter." },
+    { t:"Was war dein schönster Zufall in letzter Zeit?", e:"„Ein schöner Zufall.“", s:"Leicht, charmant." },
+    { t:"Ich mag Menschen, die bei sich bleiben. Du wirkst so.", e:"„Das ist angenehm.“", s:"Stilvolles Kompliment." },
+
+    { t:"Wenn’s passt, sag ich’s direkt: Ich genieße das gerade.", e:"„Ich genieße das.“", s:"Positive Rückmeldung." },
+    { t:"Woran merkst du, dass du jemandem vertraust?", e:"„Wie entsteht Vertrauen bei dir?“", s:"Tiefe, aber nicht schwer." },
+    { t:"Du musst heute nicht „interessant“ sein. Nur echt.", e:"„Echt reicht.“", s:"Entkrampfen." },
+    { t:"Was würdest du gern öfter tun, wenn Zeit keine Rolle spielt?", e:"„Wenn Zeit egal wäre?“", s:"Träume/Interessen." },
+    { t:"Wenn wir heute merken, es passt nicht: ich bleib trotzdem freundlich.", e:"„Freundlich – egal wie.“", s:"Souveränität & Sicherheit." },
+
+    { t:"Magst du eher Komplimente oder eher Taten?", e:"„Was wirkt bei dir?“", s:"Love-Language antesten." },
+    { t:"Was ist für dich ein gutes Tempo in Nähe?", e:"„Tempo in Nähe?“", s:"Bindungsthema elegant." },
+    { t:"Ich bin neugierig, was dich zum Lächeln bringt.", e:"„Was bringt dich zum Lächeln?“", s:"Leicht & warm." },
+    { t:"Wenn ich was frage, das zu nah ist, sag stopp.", e:"„Stopp ist okay.“", s:"Respekt." },
+    { t:"Ich mag Dates, die sich normal anfühlen.", e:"„Nicht wie ein Bewerbungsgespräch.“", s:"Humorvoll." }
+  ]},
+
+  /* ✅ AUF 30 ERWEITERT: Party */
+  party: { label: "Party", items: [
+    { t:"Hey, ich bin kurz raus aus dem Lärm – wie heißt du?", e:"„Ich bin kurz raus aus dem Lärm. Wie heißt du?“", s:"Party ist laut; du startest ruhig." },
+    { t:"Du wirkst, als hättest du dein eigenes Tempo. Mag ich.", e:"„Eigenes Tempo – mag ich.“", s:"Charmant ohne plump." },
+    { t:"Kurze Rettung: Willst du kurz Luft schnappen gehen?", e:"„Luft schnappen?“", s:"Wenn jemand überfordert wirkt." },
+    { t:"Ich wollte kurz hallo sagen, bevor ich’s zerdenke.", e:"„Also: hallo.“", s:"Spontaner Einstieg." },
+    { t:"Wenn du magst: Lass uns kurz wo hin, wo man Worte hört.", e:"„Wo man Worte hört.“", s:"Musik zu laut." },
+
+    { t:"Wie ist dein Abend bisher – eher wild oder entspannt?", e:"„Wild oder entspannt?“", s:"Guter Einstieg ohne Druck." },
+    { t:"Ich hab dich gerade lachen sehen – das war ansteckend.", e:"„Das war ansteckend.“", s:"Charmantes Kompliment." },
+    { t:"Ich kann kurz Smalltalk – oder wir reden direkt über was Echtes.", e:"„Was lieber?“", s:"Tempo abfragen." },
+    { t:"Du wirkst, als würdest du hier nicht nur „mitlaufen“.", e:"„Das find ich gut.“", s:"Charakter-Kompliment." },
+    { t:"Ich bin kurz im „Ruhig-Reden“-Modus. Bist du dabei?", e:"„Ruhig-Reden?“", s:"Du suchst Gespräche statt Lärm." },
+
+    { t:"Kurze Frage: Bist du eher Team Tanzfläche oder Team Gespräch?", e:"„Tanzfläche oder Gespräch?“", s:"Spielerisch." },
+    { t:"Ich hab mich kurz gefragt, ob du auch manchmal Abstand brauchst.", e:"„Nur so.“", s:"Wenn sie am Rand steht." },
+    { t:"Wenn du willst, halte ich dir kurz den Platz frei.", e:"„Nur kurz.“", s:"Aufmerksamkeit zeigen, ohne zu vereinnahmen." },
+    { t:"Ich find’s sympathisch, wie ruhig du im Trubel bleibst.", e:"„Im Trubel ruhig.“", s:"Kompliment im Party-Kontext." },
+    { t:"Ich bin nicht hier, um zu schreien – ich bin hier, um zu lachen.", e:"„Lachen reicht.“", s:"Humorvoller Stil-Satz." },
+
+    { t:"Du siehst aus, als hättest du gute Geschichten.", e:"„Hast du eine?“", s:"Charmant, offen." },
+    { t:"Wenn du gleich wieder weg bist: trotzdem schön, dich kurz gesehen zu haben.", e:"„Trotzdem schön.“", s:"Souverän bei kurzen Begegnungen." },
+    { t:"Ich mag Leute, die nicht aufgesetzt wirken. Du wirkst so.", e:"„Nicht aufgesetzt.“", s:"Authentizität." },
+    { t:"Darf ich dich kurz was fragen, das nicht oberflächlich ist?", e:"„Nur wenn’s passt.“", s:"Tiefe antesten." },
+    { t:"Ich glaube, du bist eher Qualität als Lautstärke.", e:"„Qualität statt Lautstärke.“", s:"Stilvolles Kompliment." },
+
+    { t:"Wenn du kurz Pause brauchst, ich auch. Deal?", e:"„Deal?“", s:"Gemeinsamer Moment außerhalb." },
+    { t:"Sag mal, was war heute dein bester Moment?", e:"„Bester Moment?“", s:"Leicht positiv." },
+    { t:"Du musst hier niemanden beeindrucken – ich jedenfalls nicht.", e:"„Ich jedenfalls nicht.“", s:"Druck rausnehmen." },
+    { t:"Ich mag deinen Humor. Der ist nicht billig.", e:"„Nicht billig.“", s:"Humor-Kompliment." },
+    { t:"Ich bin kurz ehrlich: Ich hab Lust auf ein gutes Gespräch.", e:"„10 Minuten reichen.“", s:"Direkt, erwachsen." },
+
+    { t:"Wenn du willst, stell ich mich kurz vor: Ich bin …", e:"„Ich bin …“", s:"Einfacher Einstieg." },
+    { t:"Ich bin gerade froh, dass ich dich angesprochen hab.", e:"„Wollt ich kurz sagen.“", s:"Positive Rückmeldung." },
+    { t:"Ich hab das Gefühl, du kannst gut zuhören.", e:"„Stimmt das?“", s:"Einladung." },
+    { t:"Wenn du später noch da bist, ich sag nochmal Hallo.", e:"„Ohne Stress.“", s:"Locker anbieten." },
+    { t:"Ich lass dir die Wahl: kurz reden oder einfach weiter genießen.", e:"„Beides okay.“", s:"Exit-Sicherheit." }
+  ]},
+
+  /* ✅ 30: Smalltalk-Öffner */
+  smalltalk: { label: "Smalltalk-Öffner", items: [
+    { t:"Kurze Frage – ist das hier immer so belebt?", e:"„Oder hab ich einen besonderen Tag erwischt?“", s:"Café, Event, Wartebereich – lockerer Einstieg." },
+    { t:"Was hat dich heute hierhergeführt?", e:"„Was war der Auslöser heute?“", s:"Neutraler Einstieg bei Veranstaltungen." },
+    { t:"Ich orientiere mich noch – hast du einen Tipp?", e:"„Ich bin neu hier.“", s:"Unaufdringlich, bittet um Hilfe." },
+    { t:"Ist das dein Feierabend- oder Wochenend-Gesicht?", e:"„Ich versuch’s gerade einzuordnen.“", s:"Leicht humorvoll, Alltag." },
+    { t:"Heute fühlt sich irgendwie langsamer an.", e:"„Geht dir das auch so?“", s:"Atmosphäre teilen." },
+    { t:"Darf ich kurz stören – Mini-Frage?", e:"„Dann bin ich auch gleich wieder weg.“", s:"Sehr respektvoll bei Fremden." },
+    { t:"Was war heute dein bester Moment?", e:"„Kurzfassung reicht.“", s:"Positiver Einstieg." },
+    { t:"Ist das hier dein Stammplatz?", e:"„Oder eher Zufall?“", s:"Ortsbezogen, leicht." },
+    { t:"Ich war unschlüssig, ob ich fragen soll – jetzt mach ich’s.", e:"„Jetzt einfach ehrlich.“", s:"Sympathische Offenheit." },
+    { t:"Was macht für dich einen guten Tag aus?", e:"„Ganz spontan.“", s:"Smalltalk mit leichtem Tiefgang." },
+
+    { t:"Ich hab gerade Zeit – hast du Lust auf zwei Sätze?", e:"„Zwei reichen.“", s:"Sehr niedrigschwellig." },
+    { t:"Ist das hier eher Zuflucht oder Treffpunkt?", e:"„Oder beides?“", s:"Café/Bar, spielerisch." },
+    { t:"Ich hab das Gefühl, heute passieren gute Gespräche.", e:"„Oder bilde ich mir das ein?“", s:"Atmosphäre positiv rahmen." },
+    { t:"Was war dein erster Gedanke heute Morgen?", e:"„Der ganz erste.“", s:"Persönlich, aber leicht." },
+    { t:"Wenn du den Tag benennen müsstest – welches Wort?", e:"„Ein Wort reicht.“", s:"Kurz, kreativ." },
+    { t:"Ich glaub, ich bin hier falsch abgebogen – oder richtig.", e:"„Noch unklar.“", s:"Humorvoller Einstieg." },
+    { t:"Was trinkst du da – Empfehlung oder Gewohnheit?", e:"„Lohnt sich?“", s:"Unverfänglich, klassisch." },
+    { t:"Ich sammle gerade Eindrücke – deiner fehlt noch.", e:"„Wie ist’s für dich hier?“", s:"Charmant neugierig." },
+    { t:"Ist das eher dein Ort oder eher Ausnahme?", e:"„Bin neugierig.“", s:"Ortsbezogen." },
+    { t:"Heute mehr Kopf oder mehr Herz?", e:"„Nur so aus Interesse.“", s:"Leicht tiefer, aber offen." },
+
+    { t:"Ich hab gerade nichts Besseres vor als ein kurzes Gespräch.", e:"„Klingt fair, oder?“", s:"Locker, ehrlich." },
+    { t:"Was hat dich heute zum Lächeln gebracht?", e:"„Gab’s schon was?“", s:"Positive Grundstimmung." },
+    { t:"Wenn du jetzt wechseln könntest – wo wärst du?", e:"„Gedanklich.“", s:"Kreativer Einstieg." },
+    { t:"Ich such gerade keinen Smalltalk – aber ein nettes Wort.", e:"„Reicht mir.“", s:"Charmant ehrlich." },
+    { t:"Ist das hier eher dein Tempo?", e:"„Oder zu schnell/langsam?“", s:"Tempo thematisieren." },
+    { t:"Ich glaub, wir stehen beide gerade hier rum.", e:"„Kann man nutzen.“", s:"Situationshumor." },
+    { t:"Ich hör grad mehr zu als ich rede.", e:"„Passt gerade.“", s:"Meta, ruhig." },
+    { t:"Was überrascht dich gerade an diesem Ort?", e:"„Positiv oder negativ?“", s:"Reflektierter Einstieg." },
+    { t:"Wenn du gleich weiter musst, sag’s ruhig.", e:"„Dann war’s trotzdem nett.“", s:"Exit-Sicherheit." },
+    { t:"Ich dachte, ich sag kurz Hallo – bevor ich’s zerdenke.", e:"„Also: Hallo.“", s:"Sehr menschlich." }
+  ]},
+
+  /* ✅ 30: Komplimente mit Stil */
+  komplimente: { label: "Komplimente mit Stil", items: [
+    { t:"Du wirkst sehr bei dir.", e:"„Das ist angenehm.“", s:"Ruhige Ausstrahlung würdigen." },
+    { t:"Ich mag deine Art, Pausen zuzulassen.", e:"„Das macht Gespräche entspannter.“", s:"Gespräch mit Tiefe." },
+    { t:"Du sprichst klar, ohne hart zu sein.", e:"„Schöne Mischung.“", s:"Kommunikationsstil würdigen." },
+    { t:"Du wirkst nicht angestrengt – eher echt.", e:"„Das fällt positiv auf.“", s:"Authentizität anerkennen." },
+    { t:"Ich finde deine Gelassenheit bemerkenswert.", e:"„Die trägt.“", s:"Ruhiges Verhalten würdigen." },
+    { t:"Du hörst wirklich zu.", e:"„Das merkt man sofort.“", s:"Zuhören anerkennen." },
+    { t:"Du hast eine angenehme Präsenz.", e:"„Nicht laut – aber spürbar.“", s:"Sehr stilvolles Kompliment." },
+    { t:"Ich mag, wie klar du Dinge benennst.", e:"„Das schafft Vertrauen.“", s:"Klarheit würdigen." },
+    { t:"Du wirkst reflektiert, nicht verkopft.", e:"„Gute Balance.“", s:"Intellektuelles Kompliment." },
+    { t:"Man fühlt sich in deiner Nähe nicht unter Druck.", e:"„Das ist selten.“", s:"Sehr starkes Beziehungs-Kompliment." },
+
+    { t:"Du wirkst präsent, auch wenn du nichts sagst.", e:"„Das ist angenehm.“", s:"Nonverbale Präsenz." },
+    { t:"Ich mag deinen ruhigen Blick.", e:"„Der hat Tiefe.“", s:"Subtil, nicht körperlich." },
+    { t:"Du stellst Fragen, die Raum lassen.", e:"„Nicht jeder kann das.“", s:"Gesprächsqualität würdigen." },
+    { t:"Du wirkst aufgeräumt – innerlich.", e:"„So kommt’s an.“", s:"Charakter-Kompliment." },
+    { t:"Ich mag, dass du nicht alles kommentierst.", e:"„Das ist entspannt.“", s:"Zurückhaltung würdigen." },
+    { t:"Du wirkst ehrlich interessiert.", e:"„Nicht gespielt.“", s:"Echtes Interesse anerkennen." },
+    { t:"Du hast eine angenehme Art, Nähe zuzulassen.", e:"„Ohne Druck.“", s:"Beziehungsrelevant." },
+    { t:"Ich mag deinen Humor – der ist leise.", e:"„Und treffsicher.“", s:"Humor ohne Klamauk." },
+    { t:"Du bringst Ruhe in Gespräche.", e:"„Das tut gut.“", s:"Emotionale Wirkung würdigen." },
+    { t:"Du wirkst wie jemand, der nichts beweisen muss.", e:"„Das hat Stil.“", s:"Souveränität würdigen." },
+
+    { t:"Ich mag deine Klarheit ohne Schärfe.", e:"„Das ist selten.“", s:"Grenzen + Empathie." },
+    { t:"Du lässt dich nicht treiben.", e:"„Du wirkst bewusst.“", s:"Eigenständigkeit würdigen." },
+    { t:"Ich finde deine Art angenehm unaufgeregt.", e:"„Sehr wohltuend.“", s:"Gegen hektische Umgebung." },
+    { t:"Du wirkst aufmerksam, ohne zu kontrollieren.", e:"„Schöne Qualität.“", s:"Beziehungsfeinheit." },
+    { t:"Ich mag deinen Umgang mit Stille.", e:"„Nicht jeder kann das.“", s:"Tiefe Gespräche." },
+    { t:"Du hast eine ruhige Autorität.", e:"„Ganz ohne Lautstärke.“", s:"Sehr stark, sehr reif." },
+    { t:"Du wirkst verbindlich.", e:"„Das gibt Sicherheit.“", s:"Verlässlichkeit würdigen." },
+    { t:"Ich mag deine Art, ehrlich zu sein.", e:"„Ohne Drama.“", s:"Ehrlichkeit anerkennen." },
+    { t:"Du strahlst etwas Verlässliches aus.", e:"„Das fällt auf.“", s:"Langfristige Attraktivität." },
+    { t:"Du wirkst wie jemand, der bei sich bleibt.", e:"„Das ist attraktiv.“", s:"Haltung würdigen." }
+  ]},
+
+  /* ✅ 30: Humor & Konter */
+  konter: { label: "Humor & Konter", items: [
+    { t:"Mutig formuliert.", e:"„Mutig formuliert – schauen wir, was davon trägt.“", s:"Jemand bringt einen steilen Kommentar." },
+    { t:"Den merk ich mir – unter ‚kreativ‘.", e:"„Sehr kreativ.“", s:"Ironisch, aber weich." },
+    { t:"Ich nehm das mal sportlich.", e:"„Heute bin ich gut drauf.“", s:"Leichte Spitze abfedern." },
+    { t:"Das kam jetzt überraschend ehrlich.", e:"„Damit hab ich nicht gerechnet.“", s:"Direkte Aussage auffangen." },
+    { t:"Ich seh schon, heute ist Humor-Tag.", e:"„Gut zu wissen.“", s:"Flapsigkeit kommentieren." },
+    { t:"Das ist eine Perspektive.", e:"„Eine von mehreren.“", s:"Abwertenden Ton entschärfen." },
+    { t:"Charmant gelöst – fast.", e:"„Fast.“", s:"Spielerisch korrigieren." },
+    { t:"Ich hör da einen Unterton.", e:"„Soll der so bleiben?“", s:"Spitze sichtbar machen." },
+    { t:"Das lassen wir kurz wirken.", e:"„Einen Moment.“", s:"Zeit gewinnen." },
+    { t:"Ich glaub, wir meinen fast das Gleiche.", e:"„Nur anders verpackt.“", s:"Konflikt entschärfen." },
+
+    { t:"Interessanter Ansatz.", e:"„Ich denk noch kurz drüber nach.“", s:"Distanz ohne Angriff." },
+    { t:"Das ist zumindest originell.", e:"„Das muss man dir lassen.“", s:"Humorvoll relativieren." },
+    { t:"Ich hör den Witz – und bleib trotzdem ernst.", e:"„Beides geht.“", s:"Grenze mit Lächeln." },
+    { t:"Heute überraschst du mich.", e:"„Nicht negativ gemeint.“", s:"Ungewohntes Verhalten." },
+    { t:"Das war jetzt ambitioniert.", e:"„Sehr ambitioniert.“", s:"Überzogene Aussage." },
+    { t:"Ich notier das mal innerlich.", e:"„Für später.“", s:"Kommentar parken." },
+    { t:"Das ist eine kreative Lesart.", e:"„Eine sehr kreative.“", s:"Verdrehung humorvoll markieren." },
+    { t:"Ich glaub, das war jetzt ein Test.", e:"„Bestanden?“", s:"Spielchen benennen." },
+    { t:"Du hast heute gute Laune.", e:"„Merk ich.“", s:"Stichelton freundlich spiegeln." },
+    { t:"Das ist zumindest ehrlich.", e:"„Und das schätze ich.“", s:"Direktheit würdigen." },
+
+    { t:"Ich lass das mal so stehen.", e:"„Ganz mutig.“", s:"Nicht einsteigen." },
+    { t:"Das war jetzt die Kurzfassung, oder?", e:"„Da kommt noch was?“", s:"Abbruch entschärfen." },
+    { t:"Ich hör den Punkt.", e:"„Und sortier ihn später.“", s:"Diskussion pausieren." },
+    { t:"Das war jetzt sehr frei interpretiert.", e:"„Sehr frei.“", s:"Übertreibung kontern." },
+    { t:"Du meinst das wahrscheinlich netter.", e:"„Als es gerade klingt.“", s:"Gesicht wahren." },
+    { t:"Ich glaub, da fehlt uns noch ein Zwischenschritt.", e:"„Mindestens einer.“", s:"Logik humorvoll korrigieren." },
+    { t:"Ich mag deinen Mut zur Meinung.", e:"„Auch wenn ich sie nicht teile.“", s:"Respektvoll widersprechen." },
+    { t:"Das ist jetzt dein Standpunkt.", e:"„Meiner sieht anders aus.“", s:"Souveräne Abgrenzung." },
+    { t:"Ich seh das entspannter.", e:"„Vielleicht bin ich da komisch.“", s:"Druck rausnehmen." },
+    { t:"Lass uns freundlich bleiben – das steht uns besser.", e:"„Uns beiden.“", s:"Tonfall elegant korrigieren." }
+  ]},
+
+  fav: { label: "★ Favoriten" }
+};
+
+/** Flatten */
+function makeAll() {
+  const out = [];
+  const keys = [
+    "alltag","konflikt","fuehrung","privat",
+    "anmachen","humor","whatsapp","benimm",
+    "guteNacht","gutenMorgen","date","party",
+    "smalltalk","komplimente","konter"
+  ];
+  for (let k=0; k<keys.length; k++){
+    const key = keys[k];
+    (RUBRICS[key].items || []).forEach(function(obj, idx){
+      out.push({
+        id: key + "-" + idx,
+        rubric: key,
+        text: obj.t,
+        example: obj.e,
+        scenario: obj.s
+      });
+    });
+  }
+  return out;
+}
+let ALL = makeAll();
+
+/** ---------------- Storage ---------------- */
+const LS_FAV = "charm_satztrainer_favs_v12";
+const LS_DONE = "charm_satztrainer_done_v12";
+const LS_HIDE = "charm_satztrainer_hide_done_v12";
+
+function loadSet(k){
+  try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); }
+  catch(e){ return new Set(); }
+}
+function saveSet(k, set){
+  localStorage.setItem(k, JSON.stringify(Array.from(set)));
+}
+function loadBool(k, fallback){
+  const v = localStorage.getItem(k);
+  if (v===null) return !!fallback;
+  return v==="1";
+}
+function saveBool(k, v){
+  localStorage.setItem(k, v ? "1" : "0");
+}
+
+/** ---------------- State ---------------- */
+let tab = "alle";
+let query = "";
+let hideDone = loadBool(LS_HIDE, false);
+let favs = loadSet(LS_FAV);
+let done = loadSet(LS_DONE);
+let practice = null;
+
+/** ---------------- DOM ---------------- */
+function el(id){ return document.getElementById(id); }
+const qEl = el("q");
+const tabsEl = el("tabs");
+const listEl = el("list");
+const statsEl = el("stats");
+const infoLine = el("infoLine");
+
+const practiceRubric = el("practiceRubric");
+const practiceFav = el("practiceFav");
+const practiceDone = el("practiceDone");
+const practiceText = el("practiceText");
+
+const practiceExampleBox = el("practiceExampleBox");
+const practiceExample = el("practiceExample");
+const practiceScenarioBox = el("practiceScenarioBox");
+const practiceScenario = el("practiceScenario");
+
+const favBtn = el("favBtn");
+const doneBtn = el("doneBtn");
+const copyBtn = el("copyBtn");
+const copyExampleBtn = el("copyExampleBtn");
+const copyScenarioBtn = el("copyScenarioBtn");
+const toast = el("toast");
+
+el("hideDone").checked = hideDone;
+
+/** ---------------- Helpers ---------------- */
+function toastMsg(text){
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(function(){ toast.classList.remove("show"); }, 1400);
+}
+function rubricLabel(key){
+  if (key==="fav") return "Favoriten";
+  if (key==="alle") return "Alle";
+  return (RUBRICS[key] && RUBRICS[key].label) ? RUBRICS[key].label : key;
+}
+function filteredBase() {
+  if (tab==="alle") return ALL;
+  if (tab==="fav") return ALL.filter(function(s){ return favs.has(s.id); });
+  return ALL.filter(function(s){ return s.rubric===tab; });
+}
+function includesCI(hay, needle){
+  hay = (hay||"").toLowerCase();
+  needle = (needle||"").toLowerCase();
+  return hay.indexOf(needle) !== -1;
+}
+function filteredList() {
+  const base = filteredBase();
+  const q = query.trim().toLowerCase();
+  return base.filter(function(s){
+    if (hideDone && done.has(s.id)) return false;
+    if (!q) return true;
+    return includesCI(s.text,q) || includesCI(s.example,q) || includesCI(s.scenario,q) || includesCI(s.id,q);
+  });
+}
+
+function updateStats(items){
+  const counts = {};
+  Object.keys(RUBRICS).forEach(k => { if(RUBRICS[k].items) counts[k]=0; });
+  items.forEach(function(s){ counts[s.rubric] = (counts[s.rubric]||0)+1; });
+  const favCount = items.filter(function(s){ return favs.has(s.id); }).length;
+  const doneCount = items.filter(function(s){ return done.has(s.id); }).length;
+
+  statsEl.innerHTML = "";
+  function mk(k,v,sub){
+    const d = document.createElement("div");
+    d.className = "stat";
+    d.innerHTML = '<div class="k">'+k+'</div><div class="v">'+v+'</div>' + (sub?('<div class="k" style="margin-top:6px">'+sub+'</div>'):"");
+    return d;
+  }
+  statsEl.appendChild(mk("Treffer", items.length, ""));
+  statsEl.appendChild(mk("Favoriten", favCount, ""));
+  statsEl.appendChild(mk("Geübt", doneCount, ""));
+  statsEl.appendChild(mk("Hinweis","",
+    "Alle Rubriken sind auf 30 Einträge erweitert."
+  ));
+}
+
+function ensurePractice(items){
+  if (!items.length) { practice=null; return; }
+  const notDone = items.filter(function(s){ return !done.has(s.id); });
+  const pool = notDone.length ? notDone : items;
+  if (!practice || !pool.some(function(x){ return x.id===practice.id; })) practice = pool[0];
+}
+
+function setPracticeUI(){
+  if (!practice){
+    practiceRubric.textContent = "—";
+    practiceFav.textContent = "★ Favorit: —";
+    practiceDone.textContent = "Status: —";
+    practiceText.textContent = "Keine Sätze in dieser Ansicht. Tipp: Geübte einblenden oder Suche leeren.";
+    practiceExampleBox.style.display = "none";
+    practiceScenarioBox.style.display = "none";
+    favBtn.disabled = doneBtn.disabled = copyBtn.disabled = copyExampleBtn.disabled = copyScenarioBtn.disabled = true;
+    favBtn.classList.remove("favOn");
+    return;
+  }
+
+  favBtn.disabled = doneBtn.disabled = copyBtn.disabled = copyExampleBtn.disabled = copyScenarioBtn.disabled = false;
+
+  practiceRubric.textContent = rubricLabel(practice.rubric);
+  practiceFav.textContent = "★ Favorit: " + (favs.has(practice.id) ? "ja" : "–");
+  practiceDone.textContent = "Status: " + (done.has(practice.id) ? "geübt" : "neu");
+  practiceText.textContent = practice.text;
+
+  if (practice.example){
+    practiceExampleBox.style.display = "block";
+    practiceExample.textContent = practice.example;
+  } else {
+    practiceExampleBox.style.display = "none";
+  }
+
+  if (practice.scenario){
+    practiceScenarioBox.style.display = "block";
+    practiceScenario.textContent = practice.scenario;
+  } else {
+    practiceScenarioBox.style.display = "none";
+  }
+
+  if (favs.has(practice.id)) favBtn.classList.add("favOn");
+  else favBtn.classList.remove("favOn");
+
+  doneBtn.textContent = done.has(practice.id) ? "✅ Geübt (toggle)" : "✅ Heute geübt";
+}
+
+function renderTabs(){
+  const order = [
+    "alle","alltag","konflikt","fuehrung","privat",
+    "anmachen","humor","smalltalk","komplimente","konter",
+    "whatsapp","benimm","gutenMorgen","guteNacht","date","party",
+    "fav"
+  ];
+  tabsEl.innerHTML = "";
+  order.forEach(function(key){
+    const b = document.createElement("button");
+    b.className = "tab" + (tab===key ? " active" : "");
+    b.textContent = RUBRICS[key].label;
+    b.onclick = function(){ tab = key; render(); };
+    tabsEl.appendChild(b);
+  });
+}
+
+/** Copy (robust) */
+function copyText(text){
+  text = text || "";
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toastMsg("Kopiert!"); })
+    .catch(function(){ fallbackCopy(text); });
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  ta.style.top = "-9999px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try{
+    document.execCommand("copy");
+    toastMsg("Kopiert!");
+  } catch(e){
+    toastMsg("Kopieren hat nicht geklappt");
+  }
+  document.body.removeChild(ta);
+}
+
+function toggleFav(id){
+  if (favs.has(id)) favs.delete(id); else favs.add(id);
+  saveSet(LS_FAV, favs);
+  render();
+}
+function toggleDone(id){
+  if (done.has(id)) done.delete(id); else done.add(id);
+  saveSet(LS_DONE, done);
+  render();
+}
+function pickRandom(items){
+  if (!items.length) return;
+  const idx = Math.floor(Math.random()*items.length);
+  practice = items[idx];
+  setPracticeUI();
+}
+
+function escapeHtml(str){
+  str = String(str || "");
+  return str
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+
+function renderList(items){
+  listEl.innerHTML = "";
+  if (!items.length){
+    const empty = document.createElement("div");
+    empty.className = "item";
+    empty.innerHTML = '<div class="muted">Keine Treffer. Tipp: Suche leeren oder „Geübte ausblenden“ ausschalten.</div>';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  items.forEach(function(s){
+    const it = document.createElement("div");
+    it.className = "item";
+
+    const details = ''
+      + '<details style="margin-top:10px">'
+      + '<summary>Beispiel & Szenario anzeigen</summary>'
+      + '<div class="muted" style="margin-top:8px"><strong>Beispiel:</strong> ' + escapeHtml(s.example || "—") + '</div>'
+      + '<div class="muted" style="margin-top:8px"><strong>Szenario:</strong> ' + escapeHtml(s.scenario || "—") + '</div>'
+      + '</details>';
+
+    it.innerHTML = ''
+      + '<div class="itemTop">'
+      + '  <div style="min-width:0">'
+      + '    <div class="badge" style="margin-bottom:8px">' + rubricLabel(s.rubric) + ' · ' + (done.has(s.id) ? "geübt" : "neu") + '</div>'
+      + '    <div class="itemText">' + escapeHtml(s.text) + '</div>'
+      +       details
+      + '  </div>'
+      + '  <div class="actions" style="align-self:flex-start">'
+      + '    <button class="miniBtn ' + (favs.has(s.id) ? "favOn" : "") + '" data-act="fav">★</button>'
+      + '    <button class="miniBtn" data-act="copy">📋 Satz</button>'
+      + '    <button class="miniBtn" data-act="copyex">📋 Beispiel</button>'
+      + '    <button class="miniBtn" data-act="copysc">📋 Szenario</button>'
+      + '  </div>'
+      + '</div>'
+      + '<div class="itemMeta">'
+      + '  <label class="tog"><input type="checkbox" data-act="done" ' + (done.has(s.id) ? "checked" : "") + ' /> Heute geübt</label>'
+      + '  <span>ID: ' + escapeHtml(s.id) + '</span>'
+      + '  <button class="miniBtn" data-act="practice">🎯 Als Übungssatz</button>'
+      + '</div>';
+
+    it.querySelector('[data-act="fav"]').onclick = function(){ toggleFav(s.id); };
+    it.querySelector('[data-act="copy"]').onclick = function(){ copyText(s.text); };
+    it.querySelector('[data-act="copyex"]').onclick = function(){ copyText(s.example || ""); };
+    it.querySelector('[data-act="copysc"]').onclick = function(){ copyText(s.scenario || ""); };
+    it.querySelector('[data-act="done"]').onchange = function(){ toggleDone(s.id); };
+    it.querySelector('[data-act="practice"]').onclick = function(){
+      practice = s;
+      setPracticeUI();
+      window.scrollTo({top:0, behavior:"smooth"});
+    };
+
+    listEl.appendChild(it);
+  });
+}
+
+/** ---------------- Events ---------------- */
+qEl.addEventListener("input", function(e){ query = e.target.value; render(); });
+
+el("hideDone").addEventListener("change", function(e){
+  hideDone = e.target.checked;
+  saveBool(LS_HIDE, hideDone);
+  render();
+});
+
+el("randBtn").onclick = function(){
+  const items = filteredList();
+  pickRandom(items);
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+
+el("resetViewBtn").onclick = function(){
+  tab = "alle";
+  query = "";
+  hideDone = false;
+  el("hideDone").checked = false;
+  saveBool(LS_HIDE, hideDone);
+  practice = null;
+  toastMsg("Zurück auf Start");
+  render();
+};
+
+el("shuffleBtn").onclick = function(){
+  const items = filteredList().slice();
+  for (let i=items.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    const tmp = items[i]; items[i]=items[j]; items[j]=tmp;
+  }
+  infoLine.textContent = (hideDone ? "Geübte sind ausgeblendet." : "Geübte sind sichtbar.") + (query.trim()?(' Suche: „'+query.trim()+'“.'):"");
+  updateStats(items);
+  ensurePractice(items);
+  setPracticeUI();
+  renderTabs();
+  renderList(items);
+  toastMsg("Liste gemischt");
+};
+
+favBtn.onclick = function(){ if (practice) toggleFav(practice.id); };
+doneBtn.onclick = function(){ if (practice) toggleDone(practice.id); };
+copyBtn.onclick = function(){ if (practice) copyText(practice.text); };
+copyExampleBtn.onclick = function(){ if (practice) copyText(practice.example || ""); };
+copyScenarioBtn.onclick = function(){ if (practice) copyText(practice.scenario || ""); };
+
+el("resetDoneBtn").onclick = function(){
+  done = new Set();
+  saveSet(LS_DONE, done);
+  toastMsg("Fortschritt zurückgesetzt");
+  render();
+};
+el("resetFavBtn").onclick = function(){
+  favs = new Set();
+  saveSet(LS_FAV, favs);
+  toastMsg("Favoriten gelöscht");
+  render();
+};
+
+/** ---------------- Render ---------------- */
+function render(){
+  qEl.value = query;
+
+  const items = filteredList();
+  ensurePractice(items);
+
+  infoLine.textContent =
+    (hideDone ? "Geübte sind ausgeblendet." : "Geübte sind sichtbar.") + " " +
+    (query.trim() ? ('Suche: „'+query.trim()+'“. ') : "") +
+    "Ansicht: " + RUBRICS[tab].label + ".";
+
+  updateStats(items);
+  renderTabs();
+  setPracticeUI();
+  renderList(items);
+}
+
+
+
+// === Wortfamilien: Super-einfacher Block (kein neues System) ===
+const WF_TEXT =
+
+`1) EINORDNEN (Perspektive statt Angriff)
+Wörter: für mich · aus meiner Sicht · im Moment · so wie ich es wahrnehme · unter den Umständen
+Beispiel: „Für mich wirkt das im Moment noch nicht rund – lass uns das kurz einordnen.“
+2) ÖFFNEN (Einladen statt belehren)
+Wörter: wie siehst du das? · was ist dir wichtig? · was brauchst du? · woran hängt’s?
+Beispiel: „Wie siehst du das – was ist dir an der Sache wirklich wichtig?“
+3) VERBINDEN (Beides darf wahr sein)
+Wörter: ich verstehe · ich sehe deinen Punkt · das ergibt Sinn · gleichzeitig · und dennoch · trotzdem
+Beispiel: „Ich sehe deinen Punkt – gleichzeitig habe ich eine Sorge, die ich kurz teilen will.“
+4) VERLANGSAMEN (Tempo raus, Klarheit rein)
+Wörter: lass uns kurz… · einen Moment · bevor wir entscheiden · kurzer Reset · ich brauche kurz Zeit
+Beispiel: „Lass uns kurz runterfahren: Was ist jetzt wirklich die Entscheidung?“
+5) KLÄREN (Tiefe statt Nebel)
+Wörter: konkret · genau · worauf beziehst du dich? · was meinst du damit? · was heißt das praktisch?
+Beispiel: „Wenn du sagst ‚klappt nicht‘: Was heißt das konkret – woran würdest du das festmachen?“
+6) ABSCHLIESSEN (Ergebnis statt Endlosschleife)
+Wörter: unter dem Strich · der Kern ist · halten wir fest · nächster Schritt · wer macht was bis wann?
+Beispiel: „Damit wir’s sauber abschließen: Wer macht was bis wann?“
+
+
+Gesamtszenario (Ein Beispiel, das die komplette Reihenfolge zeigt):
+Situation:
+In einem Meeting sagt ein Kollege sichtbar genervt:
+„So funktioniert das doch alles nicht.“
+Spannung ist da. Unklarheit auch. Jetzt greift die Chronologie.
+
+1) EINORDNEN (Perspektive klären – ohne Angriff)
+Du beginnst nicht mit Gegenargumenten, sondern mit deiner Wahrnehmung:
+„Für mich wirkt das im Moment noch nicht ganz rund.“
+→ Wirkung:
+Der Druck geht raus. Es ist klar: Du greifst niemanden an, sondern beschreibst deine Sicht.
+
+2) ÖFFNEN (Gespräch einladen)
+Jetzt holst du den anderen aktiv ins Gespräch:
+„Was genau funktioniert für dich gerade nicht?“
+→ Wirkung:
+Der Kollege fühlt sich ernst genommen und beginnt zu erklären,
+statt sich weiter zu verteidigen.
+
+3) VERBINDEN (Gemeinsamkeit herstellen)
+Du zeigst Verständnis, ohne deine Position aufzugeben:
+„Ich sehe deinen Punkt – gleichzeitig haben wir beide das gleiche Ziel.“
+→ Wirkung:
+Fronten lösen sich. Es entsteht ein gemeinsamer Rahmen
+(„Wir gegen das Problem, nicht gegeneinander“).
+
+4) VERLANGSAMEN (Tempo rausnehmen)
+Bevor Emotionen oder Schnellschüsse entstehen, nimmst du bewusst Tempo raus:
+„Lass uns kurz einen Schritt zurückgehen, bevor wir entscheiden.“
+→ Wirkung:
+Das Gespräch beruhigt sich. Denken wird wieder möglich.
+Alle sind wieder auf einer sachlichen Ebene.
+
+5) KLÄREN (Von Gefühl zu Konkretheit)
+Jetzt führst du das Thema von der Meinung zur Sache:
+„Wenn du sagst ‚funktioniert nicht‘ – was heißt das konkret?
+Woran würdest du festmachen, dass es funktioniert?“
+→ Wirkung:
+Der Nebel lichtet sich. Es geht nicht mehr um Bauchgefühl,
+sondern um konkrete Punkte, die bearbeitet werden können.
+
+6) ABSCHLIESSEN (Handlung festlegen)
+Zum Schluss übersetzt du das Gespräch in klare nächste Schritte:
+„Okay, damit wir das sauber abschließen:
+Ich bereite die Zahlen bis Mittwoch vor,
+du gibst Feedback bis Freitag,
+und wir entscheiden final am Montag.“
+
+→ Wirkung:
+Jeder weiß, was er zu tun hat.
+Es gibt einen Zeitrahmen.
+Das Gespräch endet nicht offen, sondern in Bewegung.
+Merksatz:
+Erst einordnen, dann öffnen, verbinden, verlangsamen, klären und erst ganz am Schluss abschließen.`;
+
+
+
+
+// Mini-Helfer: wenn deine App schon copyText hat, nutzen wir die. Sonst fallback:
+function wfCopyText(txt){
+  if (typeof copyText === "function") return copyText(txt);
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+}
+const wfBtn = document.getElementById("wfBtn");
+const wfBox = document.getElementById("wfBox");
+const wfText = document.getElementById("wfText");
+const wfCopy = document.getElementById("wfCopy");
+const wfClose = document.getElementById("wfClose");
+if (wfText) wfText.textContent = WF_TEXT;
+if (wfBtn && wfBox){
+  wfBtn.onclick = () => {
+    const open = wfBox.style.display !== "none";
+    wfBox.style.display = open ? "none" : "block";
+    if (!open) wfBox.scrollIntoView({behavior:"smooth", block:"start"});
+  };
+}
+if (wfClose && wfBox){
+  wfClose.onclick = () => wfBox.style.display = "none";
+}
+if (wfCopy){
+  wfCopy.onclick = () => wfCopyText(WF_TEXT);
+}
+
+
+render();
+</script>
+
+
+</body>
+</html>
